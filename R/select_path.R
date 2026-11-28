@@ -53,11 +53,11 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
 .path_check_valid_call <- function(pf, call) switch(
   call,
   subset = if (.check_pf_uses_stack(pf)) stop(
-    "subset() '.path' cannot contain '+'.",
+    "`subset()` '.path' cannot contain '+'. ",
     "Use `stack()` to prepare input."
   ),
   select_path = if (.check_pf_uses_stack(pf)) stop(
-    "`select_path()` '.path' cannot contain '+'.",
+    "`select_path()` '.path' cannot contain '+'. ",
     "Use `stack()` to prepare input."
   ),
   stack = {
@@ -68,12 +68,16 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
       "At least one side of '.path' must include variables combined by '+'."
     )
   },
-  weave <- if (.check_pf_uses_stack(pf)) stop(
+  weave = if (.check_pf_uses_stack(pf)) stop(
     "`weave()` '.path' cannot contain '+'. ",
     "Use `stack()` to prepare input."
   ),
+  weave_coverage = if (.check_pf_uses_stack(pf)) stop(
+    "`weave_coverage()` '.path' cannot contain '+'. ",
+    "Use `stack()` to prepare input."
+  ),
   weave_apply = if (.check_pf_uses_stack(pf)) stop(
-    "`weave_apply()` '.path' cannot contain '+'.",
+    "`weave_apply()` '.path' cannot contain '+'. ",
     "Use `stack()` to prepare input."
   ),
   weave_convert = if (.check_pf_uses_stack(pf)) stop(
