@@ -340,7 +340,7 @@ path_frame <- S7::new_class(
 
     merg_list[[dup]] <- merg
   }
-  names(merg) <- lapply(dup_names, paste0, collapse = "2")
+  names(merg_list) <- vapply(dup_names, paste0, "", collapse = "2")
   x <- c(x[!all_names %in% dup_names], merg_list)
   return(x)
 }
