@@ -109,9 +109,10 @@ NULL
   cov_req <- vector("character", length = length(full_cov))
   cov_req[full_cov] <- ">= 1"
 
+  all_ops <- c(">", "<", ">=", "<=", "==", "!=")
+  ops <- paste0(all_ops, collapse = "|")
+
   if (!all(full_cov)) {
-    all_ops <- c(">", "<", ">=", "<=", "==", "!=")
-    ops <- paste0(all_ops, collapse = "|")
 
     # t_cov is an index of coverage values with a specified threshold
     t_cov <- grepl(paste0("[", ops, "]"), content[-1L]) & !full_cov
