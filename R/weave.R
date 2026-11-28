@@ -8,9 +8,6 @@
 #' @param .path Either a `formula` or a `character vector` of length 2 with the
 #'     names of the desired combination of feature types.
 #' @param out.format `Character scalar`. One of `'linkmap'`, `'matrix'`.
-#' @param include,exclude,exact `Character vectors` Should feature types be
-#'     included or excluded from the available paths? Exact allows for exact
-#'     path definition.
 #' @returns a `linkmap` or `sparse Matrix`.
 #' @examples
 #' # Generate a random multifactor
@@ -23,8 +20,7 @@
 NULL
 
 S7::method(weave, multifactor) <- function(
-  x, .path, out.format = c("linkmap", "matrix"),
-  include = NULL, exclude = NULL, exact = NULL
+  x, .path, out.format = c("linkmap", "matrix")
 ) {
   out.format <- match.arg(out.format, c("linkmap", "matrix"))
 
