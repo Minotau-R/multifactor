@@ -187,6 +187,13 @@ S7::method(weave_coverage, multifactor) <- function(
     lm, from_to, .data, .coverage_metrics
   )
   lm <- lm[eval(parse(text = paste("coverage", cov_exprs)), lm), , drop = FALSE]
+  if (NROW(lm) == 0L) {
+    stop(
+      "No '", from_to[1L], "' features reach '", from_to[2L], "' with ",
+      "coverage ", cov_exprs, ". Lower the threshold or check '.data'.",
+      call. = FALSE
+    )
+  }
 
   # Add to multifactor x
   x <- augment(x, as_linkmap(lm))

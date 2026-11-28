@@ -144,6 +144,7 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
 }
 
 .select_path <- function(x, terms, include = NULL, exclude = NULL, exact = NULL) {
+  .check_terms_exist(x, c(terms, include))
   g <- `as.igraph.multifactor::multifactor`(x)
   g <- .subset_paths(g, include, exclude, exact)
   # Use apply + unlist to support multiple variables on either side of .path
@@ -154,7 +155,54 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
     paths <- apply(term.grid, 1L, .apply_shortest_ps, g)
     paths <- lapply(unlist(paths, FALSE, FALSE), as_ids)
   }
+  if (length(paths) == 0L) {
+    .stop_no_path(g, terms, include)
+  }
   return(paths)
+}
+
+.stop_no_path <- function(g, terms, include) {
+  steps <- c(terms[[1L]], include, terms[[2L]])
+  path_str <- paste(steps, collapse = " ~ ")
+
+  # Find the first step of the path whose two ends are not connected
+  broken <- terms
+  if (all(steps %in% .V_names(g))) {
+    for (i in seq_len(length(steps) - 1L)) {
+      if (is.infinite(igraph::distances(g, steps[i], steps[i + 1L])[1L, 1L])) {
+        broken <- steps[c(i, i + 1L)]
+        break
+      }
+    }
+  }
+
+  from <- broken[1L]
+  reachable <- setdiff(igraph::as_ids(igraph::subcomponent(g, from)), from)
+  if (length(reachable) > 0L) {
+    reach_msg <- paste0(
+      "'", from, "' can only reach: ", paste(reachable, collapse = ", "), "."
+    )
+  } else {
+    reach_msg <- paste0("'", from, "' is not linked to any other feature type.")
+  }
+
+  stop(
+    "No path found for '", path_str, "': '", broken[1L], "' and '", broken[2L],
+    "' are not connected. ", reach_msg,
+    call. = FALSE
+  )
+}
+
+.check_terms_exist <- function(x, terms) {
+  missing_terms <- setdiff(unlist(terms), colnames(x))
+  if (length(missing_terms) > 0L) {
+    stop(
+      "Feature type(s) not found in multifactor: ",
+      paste0("'", missing_terms, "'", collapse = ", "),
+      ". Available: ", paste(colnames(x), collapse = ", "), ".",
+      call. = FALSE
+    )
+  }
 }
 
 .apply_shortest_ps <- function(terms, g) {
@@ -344,6 +392,7 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
 }
 
 .subset_by_path <- function(link, all_terms) {
+  .check_terms_exist(link, all_terms)
   term_list <- lapply(
     seq_len(length(all_terms) - 1L),
     FUN = function(x) all_terms[c(x, x + 1L)]
