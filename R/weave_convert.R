@@ -51,7 +51,7 @@ weave_convert <- function(
   subgroup <- data.frame(y = xcol[out[[2L]]], x = out[1L], check.rows = FALSE)
   colnames(subgroup) <- range_pf
 
-  out <- data.frame(subgroup, .data[out[[2L]], ])
+  out <- data.frame(subgroup, .data[out[[2L]], , drop = FALSE])
   row.names(out) <- NULL
   out
 }
