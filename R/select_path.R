@@ -94,6 +94,12 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
   include <- terms_pf[-c(1L, length(terms_pf))]
   from_to <- terms_pf[c(1L, length(terms_pf))]
 
+
+  if( !all(seen <- unique(terms_pf) %in% colnames(x)) ) {
+    msg <- if(sum(!seen) == 1L) "Variable '" else "Variables '"
+    vars <- paste(unique(terms_pf)[!seen], collapse = "', '")
+      stop(msg, vars, "' don't exist in this multifactor.", call. = FALSE)
+    }
   if (!length(include)) {
     include <- NULL
   }
@@ -103,7 +109,7 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
 
 
   if(any(cov_i <- .check_pf_cov_bool(pf))) {
-    cov_exprs <- .get_coverage_exprs_only(pf)
+    cov_exprs <- .get_coverage_exprs(pf)
 
     cov_vars <- vapply(
       .coverage_get_terms_list(terms_pf, cov_i), tail, 1L,

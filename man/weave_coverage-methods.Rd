@@ -48,4 +48,6 @@ weave_coverage(x = x, .path = .path2, .data = .data)
 weave_coverage(x = x, .path = .path3, .data = .data)
 weave_coverage(x = x, .path = .path4, .data = .data)
 
+.path <- uniref90 ~ ko : complex
+
 }

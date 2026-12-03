@@ -33,6 +33,8 @@
 #' weave_coverage(x = x, .path = .path3, .data = .data)
 #' weave_coverage(x = x, .path = .path4, .data = .data)
 #'
+#' .path <- uniref90 ~ ko : complex
+#'
 NULL
 
 .coverage_metrics <- c("set_count", "set_size", "coverage")
@@ -145,10 +147,12 @@ S7::method(weave_coverage, multifactor) <- function(
   res
 }
 
+# TODO during the for-loop, coverage should always be computed on tail-1 ~ tail
+# for a specified threshold. Currently, I think I'm rather doing head ~ tail.
 
 .coverage_for_loop <- function(x, pf, terms_pf, .data) {
   terms_list <- .coverage_get_terms_list(terms_pf, .check_pf_cov_bool(pf))
-  cov_exprs <- .get_coverage_exprs_only(pf)
+  cov_exprs <- .get_coverage_exprs(pf)
 
   for(i in seq_along(terms_list)) {
     x <- .weave_coverage_by_args(x, terms_list[[i]], cov_exprs[[i]], .data)
@@ -157,18 +161,8 @@ S7::method(weave_coverage, multifactor) <- function(
   as.data.frame(res)
 }
 
+
 .get_coverage_exprs <- function(pf) {
-  cov_i <- .check_pf_cov_bool(pf)
-  stopifnot("No coverage in path_frame input" = any(cov_i))
-
-  res <- paste(pf[["cov_operator"]], pf[["cov_value"]])
-  if(!tail(cov_i, 1L)) {
-    res <- c(res, ">= 0")
-  }
-  res
-}
-
-.get_coverage_exprs_only <- function(pf) {
   cov_i <- .check_pf_cov_bool(pf)
   stopifnot("No coverage in path_frame input" = any(cov_i))
 
@@ -215,6 +209,27 @@ S7::method(weave_coverage, multifactor) <- function(
   }
   res
 }
+
+#' @param x terms(pf)
+#' @param cov_i .check_pf_cov_bool(pf)
+#' @noRd
+.coverage_get_terms_seq_list <- function(x, cov_i) {
+  which_cov <- which(cov_i)
+  if(max(which_cov) + 1L == length(x)) {
+    from_i <- c(1L, which_cov[-length(which_cov)] + 1 )
+    to_i <- c(which_cov + 1)
+  } else {
+    from_i <- c(1L, which_cov + 1 )
+    to_i <- c(which_cov + 1, length(x))
+  }
+  res <- mapply(
+    function(from, to) x[seq.int(from, to)],
+    from = from_i, to = to_i, SIMPLIFY = FALSE
+  )
+
+  res
+}
+
 
 .path_check_valid_coverage <- function(x) {
   if (.check_pf_uses_stack(x)) {

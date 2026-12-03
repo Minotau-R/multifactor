@@ -152,8 +152,6 @@ S7::method(levels, linkmap) <- function(x) x@levels
 }
 
 
-
-
 #' @title Convert a linkmap to a data.frame
 #' Convert a linkmap back to a regular data.frame. Metadata is included.
 #' @name as.data.frame.linkmap
