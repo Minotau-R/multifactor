@@ -17,6 +17,9 @@ NULL
 
 .check_pf_is_fitted <- function(.pf) "component" %in% colnames(.pf)
 
+# .check_pf_has_dot <- function(.pf)
+
+
 .check_pf_fits_mf <- function(x, .pf) all(
   vapply(`components.multifactor::path_frame`(.pf), .path_in_mf, x = x, FALSE)
 )
@@ -79,10 +82,14 @@ NULL
 
   # Get all separators and content
   seps <- strsplit(gsub(paste0("[^", all_seps, "]"), "", x), "")[[1L]]
-  content <- raw_content <- .drop_trailing_spaces(strsplit(x, all_seps)[[1L]])
-
-  if(.raw_detect_coverage(raw_content, seps)) {
-    cov_list <- .parse_coverage(raw_content, seps)
+  content <- .drop_trailing_spaces(strsplit(x, all_seps)[[1L]])
+  if(content[1L] == "") {
+    seps <- seps[-1L]
+    content <- content[-1L]
+  }
+  coverage_call <- .raw_detect_coverage(content, seps)
+  if(coverage_call) {
+    cov_list <- .parse_coverage(content, seps)
     content  <- cov_list[["content"]]
     cov_df   <- list2DF(`[[<-`(cov_list, "content", NULL))
   } else {
@@ -130,7 +137,7 @@ NULL
   content_list <- .get_path_specials(raw_content, specials = c("element"))
   # content_list <- .get_path_el_set(raw_content)
 
-  content_list <- .get_cov_exprs(content_list, seps)
+  content_list <- .parse_cov_exprs(content_list, seps)
   content_list
 }
 
@@ -154,74 +161,72 @@ NULL
     )
   }
 
-.get_path_el_set <- function(content) {
-  e <- grepl("^e[lement]*\\(.+\\)$|\\([ ]*e[lement]*\\(.+\\)$", content)
-  s <- grepl("^s[et]*\\(.+\\)$|\\([ ]*s[et]*\\(.+\\)$", content)
+# .get_path_el_set <- function(content) {
+#   e <- grepl("^e[lement]*\\(.+\\)$|\\([ ]*e[lement]*\\(.+\\)$", content)
+#   s <- grepl("^s[et]*\\(.+\\)$|\\([ ]*s[et]*\\(.+\\)$", content)
+#
+#   if(sum(e, s) > 0L) {
+#     if(s[1]) stop("The first step in a path cannot be a set.")
+#     if(e[length(e)]) stop("The last step in a path cannot be an element.")
+#     if(sum(e) != sum(s)) stop(
+#       "Number of element variables (", sum(e), ") ",
+#       "does not match number of sets (", sum(s),")."
+#     )
+#     content[e] <- sub(
+#       ")", "", sub("^e[lement]*\\([ ]*", "", content[e]), fixed = TRUE
+#     )
+#     content[s] <- sub(
+#       ")", "", sub("^s[et]*\\([ ]*", "", content[s]), fixed = TRUE
+#     )
+#     content[e] <- sub("^e[lement]*\\([ ]*", "", content[e])
+#   }
+#
+#   list(
+#     content = content,
+#     element = e,
+#     set     = s
+#   )
+# }
 
-  if(sum(e, s) > 0L) {
-    if(s[1]) stop("The first step in a path cannot be a set.")
-    if(e[length(e)]) stop("The last step in a path cannot be an element.")
-    if(sum(e) != sum(s)) stop(
-      "Number of element variables (", sum(e), ") ",
-      "does not match number of sets (", sum(s),")."
-    )
-    content[e] <- sub(
-      ")", "", sub("^e[lement]*\\([ ]*", "", content[e]), fixed = TRUE
-    )
-    content[s] <- sub(
-      ")", "", sub("^s[et]*\\([ ]*", "", content[s]), fixed = TRUE
-    )
-    content[e] <- sub("^e[lement]*\\([ ]*", "", content[e])
-  }
 
-  list(
-    content = content,
-    element = e,
-    set     = s
-  )
-}
-
-
-.get_cov_exprs <- function(content_list, seps) {
+.parse_cov_exprs <- function(content_list, seps) {
   all_ops <- c(">", "<", ">=", "<=", "==", "!=")
   ops <- paste0(all_ops, collapse = "|")
 
   full_cov <- seps == ":"
   t_cov <-
     grepl(paste0("[", ops, "]"), content_list[["content"]][-1L]) & !full_cov
+  has_cov <- full_cov | t_cov
 
   # Fill in required coverage thresholds
   # `:` colon is shorthand for full coverage
   cov_req <- vector("character", length = length(full_cov))
   cov_req[full_cov] <- ">= 1"
-  cov_req[!full_cov & !t_cov] <- ">= 0"
+  cov_req[!has_cov] <- ">= 0"
   if(any(t_cov)) {
-    cov_req <- .add_t_cov(content_list[["content"]], ops, cov_req, t_cov)
-    content_list[["content"]] <- cov_req[["content"]]
-    cov_req <- cov_req[["cov_req"]]
+    content <- content_list[["content"]]
+    cov_req <- .t_cov_req(content, cov_req, ops, t_cov)
+    content_list[["content"]] <- .t_cov_con(content, ops, t_cov)
   }
   content_list[["cov_req"]] <- cov_req
 
-  has_cov <- full_cov | t_cov
   .enframe_content_list(content_list, has_cov, ops)
 }
 
-.add_t_cov <- function(content, ops, cov_req, t_cov) {
-  if (any(t_cov)) {
-    cov_req[t_cov] <- .drop_trailing_spaces(
-      sub(
-        paste0("^([^", ops, "])"), "", content[-1L], perl = TRUE
-      )[t_cov]
-    )
-    content[-1L][t_cov] <- .drop_trailing_spaces(
-      gsub(
-        paste0("[", ops, "].*"), "", content[-1L], perl = TRUE
-      )[t_cov]
-    )
-  }
-  list(content = content, cov_req = cov_req)
-
+.t_cov_req <- function(content, cov_req, ops, t_cov) {
+  cov_req[t_cov] <- .drop_trailing_spaces(
+    sub(paste0("^([^", ops, "])"), "", content[-1L], perl = TRUE)[t_cov]
+  )
+  cov_req
 }
+
+.t_cov_con <- function(content, ops, t_cov) {
+  content[-1L][t_cov] <- .drop_trailing_spaces(
+    gsub(paste0("[", ops, "].*"), "", content[-1L], perl = TRUE)[t_cov]
+  )
+  content
+}
+
 
 .enframe_content_list <- function(content_list, has_cov, ops) {
   element <- content_list[["element"]]
@@ -230,27 +235,10 @@ NULL
 
   cov_operator <- gsub(paste0("[^", ops, "]"), "", cov_req)
   cov_value    <- as.numeric(gsub(".* ", "", cov_req))
-  cov_element  <- rep(NA_character_, length(cov_value))
 
-# act based on two conditions:
-# was element specified in formula?
-  if(any(element)) {
-    e_i <- which(element)
-# was there no coverage at all?
-  } else if(sum(has_cov) == 0L) {
-    e_i <- 1L
-# or is it a 'regular' coverage call
-  } else {
-    e_i <- max(which(has_cov))
-  }
-  e <- content[e_i]
+  cov_element <-.cov_elem(content, element, has_cov)
 
-  if(e == content[1L]) {
-    cov_element[] <- e
-  } else {
-    cov_element[seq.int(from = 1L, to = e_i -1)] <- content[1L]
-    cov_element[seq.int(from = e_i, to = length(cov_element))] <- e
-  }
+
   # Return named list of depth 1
   list(
     cov_operator = cov_operator,
@@ -259,6 +247,33 @@ NULL
     content = content
   )
 
+}
+
+.cov_elem <- function(content, element, has_cov) {
+  cov_element  <- rep(content[1L], length(has_cov))
+  uses_element <- any(element)
+  tail_has_cov <- tail(has_cov, 1L)
+  # act based on two conditions:
+  # was element specified in formula?
+  if(uses_element) {
+    i <- which(element)
+    if(i > max(which(has_cov))) stop(
+      "Unexpected use of 'element()' in '.path':\n",
+      "'element()' must appear before the last coverage threshold in '.path'.",
+      call. = FALSE
+    )
+    if(!tail_has_cov) stop(
+      "Unexpected use of 'element()' in '.path':\n",
+      "No coverage threshold was defined in the final step of '.path'.",
+      call. = FALSE
+    )
+  } else {
+    i <- if(tail_has_cov) max(which(has_cov)) else 1L
+  }
+  if(i != 1L ) {
+    cov_element[seq.int(from = i, to = length(has_cov))] <- content[i]
+  }
+  cov_element
 }
 
   # if(sum(content_list[["element"]][-1L]) != 0L) {
