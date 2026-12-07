@@ -58,9 +58,14 @@ S7::method(weave_coverage, multifactor) <- function(
     pf, .weave_cov_full_path,
     x = x, .data = .data, metric = metric
     )
-
   res <- do.call(rbind.data.frame, res)
-  res <- as_linkmap(res)
+  res <- .background_weave(x, pf, res)
+
+  if( length(drop_cols <- setdiff(.coverage_metrics, metric)) ) {
+    res[drop_cols] <- NULL
+  }
+  col_order <- c(.pf_from_to(pf), "element_type", "observed", metric)
+  res <- as_linkmap(res[col_order])
 
   if(subset) {
     res <- res[res@metadata[["observed"]]]
@@ -93,64 +98,70 @@ S7::method(weave_coverage, multifactor) <- function(
 
 #' @importFrom S7 prop prop<-
 .coverage_reduce_loop <- function(x, pf, terms_pf, .data, metric) {
-  if(length(unique(pf[["cov_element"]])) == 1L) {
-
+  unique_elements <- unique(pf[["cov_element"]])
+  if(length(unique_elements) == 1L) {
+    element_type <- unique_elements
     res <- .coverage_for_loop(x, pf, terms_pf, .data)
-
-    if(.check_needs_backweave(pf)) {
-      x_bw <- weave_coverage(
-        x, formula(paste0(terms_pf, collapse = "~")),  metric = c("set_size")
-      )
-      res <- .backweave_adjust_res(res, x_bw, terms_pf)
-    }
-    res[["element_type"]] <- unique(pf[["cov_element"]])
   } else {
-    el_term <- setdiff(pf[["cov_element"]], terms_pf[1L])
-    fr_term <- terms_pf[1L]
-    to_term <- tail(terms_pf, 1L)
-
-    pf_top <- pf[pf[["cov_element"]] == fr_term, ]
-    pf_bot <- pf[pf[["cov_element"]] == el_term, ]
-
-    res_top <- .weave_cov_full_path(x, pf_top, .data, .coverage_metrics)
-    cov_expr <- tail(paste(pf_top[["cov_operator"]], pf_top[["cov_value"]]), 1L)
-
-    keep <- eval(parse(text = paste("coverage", cov_expr)), res_top)
-    res_top <- res_top[keep, , drop = FALSE]
-
-    .data_bot = unique(res_top[[tail(terms(pf_top), 1L)]])
-
-    res_bot <- .weave_cov_full_path(x, pf_bot, .data_bot, metric)
-
-    all_terms <- c(fr_term, el_term, to_term)
-
-    xx <- multifactor(
-      list(as_linkmap(res_top), as_linkmap(res_bot)), levels = levels(x)
-    )
-
-    res <- merge.data.frame(
-      .weave_full_path(xx, all_terms),
-      unique(res_bot[c(to_term, metric)]),
-      by = to_term, all.x = TRUE
-    )
-    res[["element_type"]] <- el_term
-    res <- res[c(2L, 1L, seq.int(from = 3L, to = NCOL(res)))]
+    element_type <- setdiff(unique_elements, terms_pf[1L])
+    res <- .cov_loop_element_shift(x, pf, terms_pf, element_type, .data, metric)
   }
-
-  if( length(drop_cols <- setdiff(.coverage_metrics, metric)) ) {
-    res[drop_cols] <- NULL
-  }
+  res[["element_type"]] <- element_type
   res
 }
 
-#' @noRd
-#' @description
-#' Returns a boolean answering the question:
-#' Does this coverage calculation need a 'background' weave (without thresholds)
-#' to properly find the background set size?
-#'
-.check_needs_backweave <-
-  function(pf) sum(.check_pf_cov_bool(pf)[-NROW(pf)]) >= 1L
+
+
+
+.cov_loop_element_shift <- function(x, pf, terms_pf, el_type, .data, metric) {
+  fr_term <- terms_pf[1L]
+  to_term <- tail(terms_pf, 1L)
+
+  pf_top <- pf[pf[["cov_element"]] == fr_term, ]
+  pf_bot <- pf[pf[["cov_element"]] == el_type, ]
+
+  res_top <- .weave_cov_full_path(x, pf_top, .data, .coverage_metrics)
+
+  cov_expr <- tail(paste(pf_top[["cov_operator"]], pf_top[["cov_value"]]), 1L)
+  res_top <- .eval_cov_expr(cov_expr, res_top)
+
+  .data_bot <- unique(as.character(res_top[[el_type]]))
+  res_bot <- .weave_cov_full_path(x, pf_bot, .data_bot, metric)
+
+  res <- Matrix::`%&%`(
+    `as.matrix.multifactor::linkmap`(as_linkmap(res_top), c(fr_term, el_type)),
+    `as.matrix.multifactor::linkmap`(as_linkmap(res_bot), c(el_type, to_term))
+  )
+  res <- as_linkmap(res)
+  levels(res) <- levels(x)[c(fr_term, to_term)]
+  res <- merge.data.frame(
+    res, unique(res_bot[c(to_term, metric)]), by = to_term, all.x = TRUE
+  )
+
+  res
+}
+
+
+.eval_cov_expr <- function(cov_expr, x) {
+  keep <- eval(parse(text = paste("coverage", cov_expr)), x)
+  res <- x[keep, , drop = FALSE]
+  res
+}
+
+.need_bg_weave <- function(pf) NROW(pf) > 1L
+
+.background_weave <- function(x, pf, res) {
+  if(.need_bg_weave(pf)) {
+    pf[["cov_operator"]] <- ">="
+    pf[["cov_value"]] <- 0
+    x_bw <- .component_apply(
+      pf, .weave_cov_full_path, x = x, .data = NULL, metric = "set_size"
+    )
+    x_bw <-  do.call(rbind.data.frame, x_bw)
+    res <- .backweave_adjust_res(res, x_bw, terms(pf))
+  }
+  res
+}
 
 .backweave_adjust_res <- function(res, x_bw, terms_pf) {
   to_from <- c(tail(terms_pf, 1L), terms_pf[1L])
@@ -244,25 +255,6 @@ S7::method(weave_coverage, multifactor) <- function(
   res
 }
 
-#' @param x terms(pf)
-#' @param cov_i .check_pf_cov_bool(pf)
-#' @noRd
-.coverage_get_terms_seq_list <- function(x, cov_i) {
-  which_cov <- which(cov_i)
-  if(max(which_cov) + 1L == length(x)) {
-    from_i <- c(1L, which_cov[-length(which_cov)] + 1 )
-    to_i <- c(which_cov + 1)
-  } else {
-    from_i <- c(1L, which_cov + 1 )
-    to_i <- c(which_cov + 1, length(x))
-  }
-  res <- mapply(
-    function(from, to) x[seq.int(from, to)],
-    from = from_i, to = to_i, SIMPLIFY = FALSE
-  )
-
-  res
-}
 
 
 .path_check_valid_coverage <- function(x) {
