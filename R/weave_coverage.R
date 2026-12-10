@@ -53,23 +53,30 @@ S7::method(weave_coverage, multifactor) <- function(
   .data <- .data_coverage_to_vector(.data, .data_column)
 
   pf <- .check_parse_path(x, .path, "weave_coverage")
+  element_shift <- .need_bw_weave_element(pf)
 
-  res <- .component_apply(
-    pf, .weave_cov_full_path,
-    x = x, .data = .data, metric = metric
+  if(element_shift) {
+    res <- .coverage_element_shift(x, pf, .data)
+    e_type <- unique(as.character(pf[["cov_element"]]))[2L]
+  } else {
+    res <- .component_apply(
+      pf, .weave_cov_full_path,
+      x = x, .data = .data, .bind = TRUE
     )
-  res <- do.call(rbind.data.frame, res)
-  res <- .background_weave(x, pf, res)
+    e_type <- unique(as.character(pf[["cov_element"]]))
+  }
+
+  res[["element_type"]] <- e_type
 
   if( length(drop_cols <- setdiff(.coverage_metrics, metric)) ) {
     res[drop_cols] <- NULL
   }
-  col_order <- c(.pf_from_to(pf), "element_type", "observed", metric)
-  res <- as_linkmap(res[col_order])
 
   if(subset) {
-    res <- res[res@metadata[["observed"]]]
+    res <- .eval_sub_res(pf, res)
   }
+  col_order <- c(.pf_from_to(pf), "element_type", metric)
+  res <- as_linkmap(res[col_order])
 
   if (out.format == "matrix") {
     res <- `as.matrix.multifactor::linkmap`(res)
@@ -77,7 +84,28 @@ S7::method(weave_coverage, multifactor) <- function(
   res
 }
 
-.weave_cov_full_path <- function(x, pf, .data, metric) {
+.coverage_element_shift <- function(x, pf, .data) {
+  pf_tail <- pf[.pf_where_new_element(pf), , drop = FALSE]
+  pf_head <- pf[!.pf_where_new_element(pf), , drop = FALSE]
+
+  from    <- .pf_from_to(pf_head)[1L]
+  to      <- .pf_from_to(pf_tail)[2L]
+  e_type  <- intersect(.pf_from_to(pf_head), .pf_from_to(pf_tail))
+
+  res_head <- .component_apply(
+    pf_head, .weave_cov_full_path, x = x, .data = .data, .bind = TRUE
+  )
+  res_head <- .eval_sub_res(pf_head, res_head)
+
+  .data_tail <- .data_shift(res_head, e_type)
+  res_tail   <- .component_apply(
+    pf_tail, .weave_cov_full_path, x = x, .data = .data_tail, .bind = TRUE
+  )
+  res <- .merge_coverage_elements(x, res_head, res_tail, from, e_type, to)
+  res
+}
+
+.weave_cov_full_path <- function(x, pf, .data) {
   # Default
   if(!.check_pf_uses_coverage(pf)) {
     pf[["cov_operator"]][NROW(pf)] <- ">"
@@ -88,89 +116,102 @@ S7::method(weave_coverage, multifactor) <- function(
   # check path length:
   if (NROW(pf) == 1) {
     x   <- x[[.rows_with_col(x@map, terms_pf)]]
-    res <- .linkmap_add_coverage(x, terms_pf, .data, metric)
+    res <- .linkmap_add_coverage(x, terms_pf, .data)
   } else {
-    res <- .coverage_reduce_loop(x, pf, terms_pf, .data, metric)
-  }
-  res
-}
-
-
-#' @importFrom S7 prop prop<-
-.coverage_reduce_loop <- function(x, pf, terms_pf, .data, metric) {
-  unique_elements <- unique(pf[["cov_element"]])
-  if(length(unique_elements) == 1L) {
-    element_type <- unique_elements
     res <- .coverage_for_loop(x, pf, terms_pf, .data)
-  } else {
-    element_type <- setdiff(unique_elements, terms_pf[1L])
-    res <- .cov_loop_element_shift(x, pf, terms_pf, element_type, .data, metric)
   }
-  res[["element_type"]] <- element_type
   res
 }
 
-
-
-
-.cov_loop_element_shift <- function(x, pf, terms_pf, el_type, .data, metric) {
-  fr_term <- terms_pf[1L]
-  to_term <- tail(terms_pf, 1L)
-
-  pf_top <- pf[pf[["cov_element"]] == fr_term, ]
-  pf_bot <- pf[pf[["cov_element"]] == el_type, ]
-
-  res_top <- .weave_cov_full_path(x, pf_top, .data, .coverage_metrics)
-
-  cov_expr <- tail(paste(pf_top[["cov_operator"]], pf_top[["cov_value"]]), 1L)
-  res_top <- .eval_cov_expr(cov_expr, res_top)
-
-  .data_bot <- unique(as.character(res_top[[el_type]]))
-  res_bot <- .weave_cov_full_path(x, pf_bot, .data_bot, metric)
-
+.merge_coverage_elements <- function(x, res_head, res_tail, from, mid, to) {
   res <- Matrix::`%&%`(
-    `as.matrix.multifactor::linkmap`(as_linkmap(res_top), c(fr_term, el_type)),
-    `as.matrix.multifactor::linkmap`(as_linkmap(res_bot), c(el_type, to_term))
+    `as.matrix.multifactor::linkmap`(as_linkmap(res_head), c(from, mid)),
+    `as.matrix.multifactor::linkmap`(as_linkmap(res_tail), c(mid, to))
   )
   res <- as_linkmap(res)
-  levels(res) <- levels(x)[c(fr_term, to_term)]
+  levels(res) <- levels(x)[c(from, to)]
+
   res <- merge.data.frame(
-    res, unique(res_bot[c(to_term, metric)]), by = to_term, all.x = TRUE
+    res, unique(res_tail[c(to, .coverage_metrics)]), by = to, all.x = TRUE
   )
-
-  res
+res
 }
 
 
-.eval_cov_expr <- function(cov_expr, x) {
-  keep <- eval(parse(text = paste("coverage", cov_expr)), x)
-  res <- x[keep, , drop = FALSE]
+# .cov_loop_element_shift <- function(x, pf, terms_pf, el_type, .data) {
+#   fr_term <- terms_pf[1L]
+#   to_term <- tail(terms_pf, 1L)
+#
+#   pf_top <- pf[pf[["cov_element"]] == fr_term, ]
+#   pf_bot <- pf[pf[["cov_element"]] == el_type, ]
+#
+#   res_top <- .weave_cov_full_path(x, pf_top, .data, .coverage_metrics)
+#   res_top <- .eval_sub_res(pf, res_top)
+#
+#   cov_expr <- tail(paste(pf_top[["cov_operator"]], pf_top[["cov_value"]]), 1L)
+#   res_top <- .eval_cov_expr(cov_expr, res_top)
+#
+#   .data_bot <- unique(as.character(res_top[[el_type]]))
+#   res_bot <- .weave_cov_full_path(x, pf_bot, .data_bot, .coverage_metrics)
+#
+#   res <- Matrix::`%&%`(
+#     `as.matrix.multifactor::linkmap`(as_linkmap(res_top), c(fr_term, el_type)),
+#     `as.matrix.multifactor::linkmap`(as_linkmap(res_bot), c(el_type, to_term))
+#   )
+#   res <- as_linkmap(res)
+#   levels(res) <- levels(x)[c(fr_term, to_term)]
+#   res <- merge.data.frame(
+#     res, unique(res_bot[c(to_term, .coverage_metrics)]), by = to_term, all.x = TRUE
+#   )
+#
+#   res
+# }
+
+.eval_sub_res <- function(pf, res) {
+  cov_expr <- tail(paste(pf[["cov_operator"]], pf[["cov_value"]]), 1L)
+  keep <- eval(parse(text = paste("coverage", cov_expr)), res)
+  res <- res[keep, , drop = FALSE]
   res
 }
 
-.need_bg_weave <- function(pf) NROW(pf) > 1L
+.data_shift <-
+  function(res, element_type) unique(as.character(res[[element_type]]))
+
+
 
 .background_weave <- function(x, pf, res) {
   if(.need_bg_weave(pf)) {
+    terms_pf <- terms(pf)
+    if(.need_bw_weave_element(pf)) {
+      pf <- pf[.pf_where_new_element(pf), , drop = FALSE]
+      terms_pf <- terms(pf)
+    }
     pf[["cov_operator"]] <- ">="
     pf[["cov_value"]] <- 0
     x_bw <- .component_apply(
-      pf, .weave_cov_full_path, x = x, .data = NULL, metric = "set_size"
-    )
-    x_bw <-  do.call(rbind.data.frame, x_bw)
-    res <- .backweave_adjust_res(res, x_bw, terms(pf))
+      pf, .weave_cov_full_path, x = x, .data = NULL, .bind = TRUE
+    )[c(.pf_from_to(pf), "set_size")]
+
+    res <- .backweave_adjust_res(res, x_bw, terms_pf)
   }
   res
 }
+
+.need_bw_weave_element <- function(pf) any(.pf_where_new_element(pf))
+
+.pf_where_new_element <-
+  function(pf) pf[["cov_element"]] != pf[["cov_element"]][1L]
+
+.need_bg_weave <- function(pf) NROW(pf) > 1L
 
 .backweave_adjust_res <- function(res, x_bw, terms_pf) {
   to_from <- c(tail(terms_pf, 1L), terms_pf[1L])
   x_bw <- as.data.frame(x_bw)
-  x_bw[["observed"]] <- NULL
 
   res <- sort_by.data.frame(
     merge( x_bw, res[c(to_from, "observed")], all.x = TRUE ),
-    stats::reformulate(to_from)  )
+    stats::reformulate(to_from)
+    )
 
   res[["observed"]][is.na(res[["observed"]])] <- FALSE
 

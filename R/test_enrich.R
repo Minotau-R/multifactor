@@ -58,7 +58,7 @@ S7::method(test_enrich, linkmap) <- function(
         method = list(fisher = c(alternative = "greater"))
 ) {
 
-    if(!all(c("observed", "set_count", "set_size") %in% colnames(x@metadata))) {
+    if(!all(c("element_type", "set_count", "set_size") %in% colnames(x@metadata))) {
         .tempdata <- .data_coverage_to_vector(.data, .data_column)
         x <- .linkmap_add_coverage(
             x[[.rows_with_col(x@map, all.vars(.path))]],
@@ -75,7 +75,7 @@ S7::method(test_enrich, linkmap) <- function(
     q <- tapply(mm, i, function(xx) max(0, unique(xx[["set_count"]])))
     m <- tapply(mm, i, function(xx) max(0, unique(xx[["set_size"]])))
     n <- nlevels(mm[[1L]]) - unlist(m)
-    k <- length(unique(mm[mm[["observed"]], 1L]))
+    k <- length(unique(mm[[1L]]))
 
     cont_df <- data.frame(q, m, n, k)
     expected <- k / (m + n)
@@ -90,10 +90,12 @@ S7::method(test_enrich, linkmap) <- function(
     p.adj <- stats::p.adjust(p.value, method = "BH")
 
     res <- data.frame(
-        n_hits = q, expected, observed, fold, log_fold, p.value, p.adj
+        n_hits = q, set_size = m,
+        expected, observed, fold, log_fold, p.value, p.adj
         )
+    res <- res[res[["set_size"]] != 0, ]
 
-    return(res)
+    res
 }
 
 

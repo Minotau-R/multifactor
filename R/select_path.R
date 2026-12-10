@@ -27,6 +27,7 @@ NULL
 #' @importFrom igraph as_ids
 #'
 S7::method(select_path, multifactor) <- function(x, .path, ...) {
+  .path <- .catch_deparse_path({{.path}})
   .valid_path_input(.path)
   pf <- as_path_frame(.path)
   .path_check_valid_call(pf, "select_path")
@@ -36,8 +37,10 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
 }
 
 .check_parse_path <- function(x, .path, call) {
+  .path <- .catch_deparse_path({{.path}})
   .valid_path_input(.path)
   pf <- as_path_frame(.path)
+
   .path_check_valid_call(pf, call)
   if(.check_pf_is_fitted(pf)) {
     stopifnot(
@@ -91,9 +94,8 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
 #' @importFrom utils tail
 .select_enframe_path <- function(x, pf) {
   terms_pf <- terms(pf)
-  include <- terms_pf[-c(1L, length(terms_pf))]
-  from_to <- terms_pf[c(1L, length(terms_pf))]
-
+  from_to  <- .pf_from_to(pf)
+  include  <- setdiff(terms_pf, from_to)
 
   if( !all(seen <- unique(terms_pf) %in% colnames(x)) ) {
     msg <- if(sum(!seen) == 1L) "Variable '" else "Variables '"
@@ -103,30 +105,81 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
   if (!length(include)) {
     include <- NULL
   }
-  full_path <- .select_path(x, from_to, include)
+  # full_path <- .select_path(x, from_to, include)
+  path_list <- .select_path2(x, pf)
+  full_path <- path_list[[1L]]
+  pf_i <- path_list[[2L]]
 
-  i <- lapply(full_path, .path_to_path_frame_df)
+  res_list <- lapply(full_path, .path_to_path_frame_df)
+  if (isTRUE(pf_i)) {
+    res <- dplyr::bind_rows(res_list, .id = "component")[c(2L, 3L, 1L)]
+    res <- cbind.data.frame(res, `rownames<-`(pf[, -c(1L, 2L)], NULL))
+  } else {
+    res <- mapply(
+      function(res_i, i_i) cbind.data.frame(
+        res_i[c(1L, 2L)], `rownames<-`(pf[i_i, -c(1L, 2L)], NULL)
+        ),
+      res_list, pf_i, SIMPLIFY = FALSE
+      )
+    res <- dplyr::bind_rows(res, .id = "component")
+    #res <- res[c(seq.int(from = 2L, to = NCOL(res)), 1L)]
 
-
-  if(any(cov_i <- .check_pf_cov_bool(pf))) {
-    cov_exprs <- .pf_cov_exprs(pf)
-
-    cov_vars <- vapply(
-      .coverage_get_terms_list(terms_pf, cov_i), tail, 1L,
-      FUN.VALUE = character(1L)
-    )
-
-    i <- lapply(i, .restore_coverage, cov_vars, cov_exprs)
+  }
+  #
+  #
+  #
+  # # Simple cases without complicated paths or coverage
+  # if(NROW(pf) == NROW(res)) {
+  #   pf_expand <- `rownames<-`(as.data.frame(pf)[, -c(1L, 2L)], NULL)
+  # # } else {
+  # #   pf_expand <- as.data.frame(pf)[ii, -c(1L, 2L), drop = FALSE]
+  # #   pf_expand[["cov_operator"]][-c(match_to, NROW(pf_expand))] <- ">="
+  # #   pf_expand[["cov_value"]][-c(match_to, NROW(pf_expand))] <- 0
+  #   } else if (NROW(unique.data.frame(pf[, -c(1L, 2L)])) == 1L) {
+  #   pf_expand <- `rownames<-`(as.data.frame(pf)[, -c(1L, 2L)], NULL)
+  # } else {
+  #   match_to <- match(include, res[["to"]])
+  #   ii <- rep.int(
+  #     seq_len(NROW(pf) ), diff(c(0L, match_to, NROW(res)))
+  #   )
+  #   pf_expand <- as.data.frame(pf)[ii, -c(1L, 2L), drop = FALSE]
+  #   pf_expand[["cov_operator"]][-c(match_to, NROW(pf_expand))] <- ">="
+  #   pf_expand[["cov_value"]][-c(match_to, NROW(pf_expand))] <- 0
+  # }
+  # res <- cbind.data.frame(res, pf_expand)
+  #
+  # if(.check_pf_uses_coverage(pf)) {
+  #   cov_to <- as.character(pf[["to"]][.check_pf_cov_bool(pf)])
+  #   not_cov <- setdiff(seq_len(NROW(res)), match(cov_to, res[["to"]]))
+  #   res[["cov_operator"]][not_cov] <- ">="
+  #   res[["cov_value"]][not_cov] <- 0
+  # }
+  # Now fix component position from 3 to end, then return.
+  c_i <- which(colnames(res) == "component")
+  col_order <- c(setdiff(seq.int(NCOL(res)), c_i), c_i)
+  res <- res[, col_order, drop = FALSE]
+  res
   }
 
 
-  res <- dplyr::bind_rows(i, .id = "component")
-  col_order <- c(seq.int(from = 2L, to = NCOL(res)), 1L)
-
-  res <- res[, col_order, drop = FALSE]
-
-  res
-}
+  # I want to keep coverage information when expanding/fitting the path
+  # I may want to have the res come back as a list, with each entry one step
+  # defined in the path.
+  #
+  # TODO Proposed solution:
+  # How about: use the 'include' variable. it will have one length for every
+  # defined step between from and to and can be matched to from and to vars in pf.
+  #
+  # if(any(cov_i <- .check_pf_cov_bool(pf))) {
+  #   cov_exprs <- .pf_cov_exprs(pf)
+  #
+  #   cov_vars <- vapply(
+  #     .coverage_get_terms_list(terms_pf, cov_i), tail, 1L,
+  #     FUN.VALUE = character(1L)
+  #   )
+  #
+  #   i <- lapply(i, .restore_coverage, cov_vars, cov_exprs)
+  # }
 
 .restore_coverage <- function(x, cov_vars, cov_exprs) {
   inds <- lapply(cov_vars, match, x[["to"]])
@@ -162,6 +215,34 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
   }
   return(paths)
 }
+
+.select_path2 <- function(x, pf, exclude = NULL, exact = NULL) {
+  terms_pf <- terms(pf)
+  from_to  <- .pf_from_to(pf)
+  include  <- setdiff(terms_pf, from_to)
+
+  g <- `as.igraph.multifactor::multifactor`(x)
+  g <- .subset_paths(g, include, exclude, exact)
+  # Use apply + unlist to support multiple variables on either side of .path
+  term.grid <- expand.grid(as.list(from_to))
+  if (length(include)) {
+    paths <- .shortest_path_include_new(term.grid, g, include)
+    i <- lapply(paths, function(x) {
+      l <- lengths(x)
+      l[1L] <- l[1L] - 1L
+      l
+    }
+    )
+  } else {
+    paths <- apply(term.grid, 1L, .apply_shortest_ps, g)
+    paths <- lapply(unlist(paths, FALSE, FALSE), as_ids)
+    i <- TRUE
+  }
+  paths <- lapply(paths, unlist)
+
+  list(paths, i)
+}
+
 
 .apply_shortest_ps <- function(terms, g) {
   igraph::all_shortest_paths(
@@ -241,6 +322,7 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
   p_head <- .shortest_path_incl_head(g, include[[1L]], head_term)
   p_tail <- .shortest_path_incl_tail(g, include[[length(include)]], tail_term)
   if (length(include) == 1L) {
+
     res_path <- mapply(c, p_head, p_tail, SIMPLIFY = FALSE)
   } else {
     p_include <- .shortest_path_incl_multiples(g, include)
@@ -248,6 +330,20 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
     res_path <- mapply(c, res_path, p_tail, SIMPLIFY = FALSE)
   }
   return(res_path)
+}
+
+.shortest_path_include_new <- function(x, g, include) {
+  head_term <- as.character(unique(x[[1L]]))
+  tail_term <- as.character(unique(x[[2L]]))
+  p_head <- .shortest_path_incl_head(g, include[[1L]], head_term)
+  p_tail <- .shortest_path_incl_tail(g, include[[length(include)]], tail_term)
+  if (length(include) == 1L) {
+    res_list <- mapply(list, p_head, p_tail, SIMPLIFY = FALSE)
+  } else {
+    p_include <- .shortest_path_incl_multiples_new(g, include)
+    res_list <- mapply(list, p_head, unlist(p_include, FALSE), p_tail, SIMPLIFY = FALSE)
+  }
+  res_list
 }
 
 #' @importFrom igraph all_shortest_paths as_ids
@@ -288,6 +384,15 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
   return(res_path)
 }
 
+#' @importFrom igraph all_shortest_paths as_ids
+#'
+.shortest_path_incl_multiples_new <- function(g, i) lapply(
+  seq_len(length(i) - 1L),
+  function(x) lapply(
+    igraph::all_shortest_paths(g, from = i[[x]], to = i[[x + 1L]])[["vpaths"]],
+    function(y) igraph::as_ids(y)[-1L]
+  )
+)
 
 # Utilities ----
 

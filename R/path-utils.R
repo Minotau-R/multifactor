@@ -38,7 +38,7 @@ NULL
 .is_colon_shorthand <-
   function(x) x[["cov_operator"]] %in% c(">=", "==") & x[["cov_value"]] == 1
 
-.pf_from_to <- function(x) as.character.factor(c(x[1L,1L], x[NROW(x), 2L]))
+.pf_from_to <- function(x) as.character(c(x[1L,1L], x[NROW(x), 2L]))
 
 .valid_path_input <- function(.path) {
   classes <- c("character", "formula", "data.frame", "list")
@@ -112,7 +112,7 @@ NULL
 .drop_trailing_spaces <- function(x) gsub("^ | $", "", x)
 
 .pf_as_full_path_list <- function(x) unname(
-  .component_apply(x, `terms.multifactor::path_frame`)
+  .component_apply(x, `terms.multifactor::path_frame`, .bind = FALSE)
 )
 
 .raw_detect_coverage <- function(raw_content, seps) {

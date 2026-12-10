@@ -46,12 +46,16 @@ S7::method(components, path_frame) <-
   split.data.frame(object, ~component)
 }
 
-.component_apply <- function(
-    X, FUN, ..., simplify = FALSE
-) if( !.check_pf_is_fitted(X) ) {
-  tapply(X, 1L, FUN, ..., simplify = FALSE)
-} else {
-  tapply(X, ~component, FUN, ..., simplify = FALSE)
+.component_apply <- function(X, FUN, ..., .bind = FALSE) {
+  if( !.check_pf_is_fitted(X) ) {
+    res <- tapply(X, 1L, FUN, ..., simplify = FALSE)
+  } else {
+    res <- tapply(X, ~component, FUN, ..., simplify = FALSE)
+  }
+  if(.bind) {
+    res <- do.call(rbind.data.frame, res)
+  }
+  res
 }
 
 .build_call_string_pf <- function(x) {
@@ -91,7 +95,7 @@ S7::method(terms, path_frame) <- function(x) `terms.multifactor::path_frame`(x)
 S7::method(print, path_frame) <- function(x, ...) {
   from_to <- .pf_from_to(x)
 
-  p <- .component_apply(x, `formula.multifactor::path_frame`)
+  p <- .component_apply(x, `formula.multifactor::path_frame`, .bind = FALSE)
 
   cat(
     "A ", paste(setdiff(class(x), "data.frame"), collapse = " "),
