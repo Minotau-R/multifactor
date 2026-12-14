@@ -111,19 +111,17 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
   pf_i <- path_list[[2L]]
 
   res_list <- lapply(full_path, .path_to_path_frame_df)
-  if (isTRUE(pf_i)) {
+  if (isTRUE(pf_i) | all(unique(unlist(pf_i)) == 1L) ) {
     res <- dplyr::bind_rows(res_list, .id = "component")[c(2L, 3L, 1L)]
     res <- cbind.data.frame(res, `rownames<-`(pf[, -c(1L, 2L)], NULL))
   } else {
     res <- mapply(
       function(res_i, i_i) cbind.data.frame(
         res_i[c(1L, 2L)], `rownames<-`(pf[i_i, -c(1L, 2L)], NULL)
-        ),
+      ),
       res_list, pf_i, SIMPLIFY = FALSE
-      )
+    )
     res <- dplyr::bind_rows(res, .id = "component")
-    #res <- res[c(seq.int(from = 2L, to = NCOL(res)), 1L)]
-
   }
   #
   #
