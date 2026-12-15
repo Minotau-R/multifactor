@@ -6,7 +6,14 @@ operations.
 ## Usage
 
 ``` r
-weave_convert(x, .path, .data, .transform = NULL, .index = "row.names")
+weave_convert(
+  x,
+  .path,
+  .data,
+  .aggregate = max,
+  .transform = NULL,
+  .index = "row.names"
+)
 ```
 
 ## Arguments
@@ -24,6 +31,11 @@ weave_convert(x, .path, .data, .transform = NULL, .index = "row.names")
 
   `A table`. A `data.frame`, `matrix`, other object with rows and
   columns. Should have a `cbind` method.
+
+- .aggregate:
+
+  `Function` detailing how 'many-to-one' should be handled. (Default =
+  max).
 
 - .transform:
 

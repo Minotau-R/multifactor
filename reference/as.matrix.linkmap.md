@@ -12,8 +12,8 @@ as.matrix(
   terms = colnames(x),
   dims = nlevels(x)[terms],
   dimnames = levels(x)[terms],
-  value_id = NULL,
-  force_pattern = is.null(value_id),
+  value_name = "value",
+  force_pattern = FALSE,
   ...
 )
 ```
@@ -36,9 +36,10 @@ as.matrix(
 
   list of dimnames. (Default: `levels(x)`).
 
-- value_id:
+- value_name:
 
-  Name or index of column in metadata to use as matrix values.
+  Name or index of column in metadata to use as matrix values. (Default:
+  "value")
 
 - force_pattern:
 

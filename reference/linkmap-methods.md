@@ -60,4 +60,46 @@ levels(x)
 nlevels(x)
 #> a b 
 #> 3 3 
+
+# Matrix operator can be used as shorthand for a weave between two linkmaps
+fox <- quickbrownfox()
+letter2word      <- fox$letter2word
+word2constituent <- fox$word2constituent
+
+letter2word %*% word2constituent
+#> A multifactor::linkmap data.frame S7_object: 34 rows.
+#>    letter constituent
+#> 1       a      object
+#> 2       d      object
+#> 3       e      object
+#> 4       g      object
+#> 5       h      object
+#> 6       l      object
+#> 7       o      object
+#> 8       t      object
+#> 9       y      object
+#> 10      z      object
+#>  + 24 more rows. Use `print(n = ...)` to see more rows.
+#> 
+#> @ levels:   2 variables: 
+#>  $ letter      : 26 Levels: a ... z 
+#>  $ constituent :  3 Levels: object predicate subject 
+word2constituent %*% letter2word
+#> A multifactor::linkmap data.frame S7_object: 34 rows.
+#>    constituent letter
+#> 1       object      a
+#> 2      subject      b
+#> 3      subject      c
+#> 4       object      d
+#> 5       object      e
+#> 6    predicate      e
+#> 7      subject      e
+#> 8      subject      f
+#> 9       object      g
+#> 10      object      h
+#>  + 24 more rows. Use `print(n = ...)` to see more rows.
+#> 
+#> @ levels:   2 variables: 
+#>  $ constituent :  3 Levels: object predicate subject 
+#>  $ letter      : 26 Levels: a ... z 
 ```

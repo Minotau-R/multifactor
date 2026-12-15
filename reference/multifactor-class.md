@@ -46,6 +46,10 @@ data.frame components can be called as rows. `multifactor` inherits from
 
   `(sparse) Matrix` specifying which elements contain which levels.
 
+- `linkmap`:
+
+  `linkmap` form of `map`.
+
 ## See also
 
 [`multifactor-methods()`](https://minotau-r.github.io/multifactor/reference/multifactor-methods.md)

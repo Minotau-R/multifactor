@@ -40,7 +40,7 @@ select_path(x, b ~ c)
 #> [[1]]
 #> b ~ a ~ c
 #> 
-#>   from to cov_operator cov_value stack component
-#> 1    b  a           >=         0 FALSE         1
-#> 2    a  c           >=         0 FALSE         1
+#>   from to cov_operator cov_value cov_element stack component
+#> 1    b  a           >=         0           b FALSE         1
+#> 2    a  c           >=         0           b FALSE         1
 ```

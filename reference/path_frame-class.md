@@ -56,7 +56,7 @@ path_frame
 #> @ constructor: function(x, call) {...}
 #> @ validator  : function(self) {...}
 #> @ properties :
-#>  $ call : <character>
-#>  $ terms: <character>
-#>  $ links: <list>     
+#>  $ call: <character> [read-only]
+#>  $ terms: <character> = character(0)
+#>  $ links: <list> = list()
 ```

@@ -21,9 +21,11 @@ based on the origin feature.
 A data.frame with the enrichment statistics, including the following
 variables:
 
-- expected: Expected percent coverage
+- n_hits: number of unique features in 'from' observed
 
-- observed: Observed percent coverage
+- expected: Expected proportion coverage
+
+- observed: Observed proportion coverage
 
 - fold: Fold effect size
 

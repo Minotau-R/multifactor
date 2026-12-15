@@ -1,4 +1,4 @@
-# Generate and optionally draw from a poker deck.
+# Generate a random multifactor or linkmap
 
 Randomly generate a valid `multifactor` or `linkmap` object.
 `random_multifactor` can optionally take am `igraph` object to determine
@@ -10,10 +10,6 @@ called by `random_multifactor`, shouldn't be called by user.
 ## Usage
 
 ``` r
-draw_cards(draw = NULL)
-
-poker_scores()
-
 random_multifactor(layout = NULL, n_features = 10, sparseness = 0.75)
 
 trade_posts(raw.data = FALSE)
@@ -30,10 +26,6 @@ random_path_frame(
 ```
 
 ## Arguments
-
-- draw:
-
-  Optional `integer`. How many cards to draw from the deck.
 
 - layout:
 
@@ -85,8 +77,6 @@ a randomly generated object of the specified class.
 
 ## See also
 
-[playing_cards](https://minotau-r.github.io/multifactor/reference/playing_cards.md)
-
 [`multifactor()`](https://minotau-r.github.io/multifactor/reference/multifactor-class.md)
 
 [`linkmap()`](https://minotau-r.github.io/multifactor/reference/linkmap-class.md)
@@ -125,8 +115,8 @@ random_path_frame(n = 3, x = x)
 #> [[1]]
 #> d ~ e
 #> 
-#>   from to cov_operator cov_value stack component
-#> 1    d  e           >=         0 FALSE         1
+#>   from to cov_operator cov_value cov_element stack component
+#> 1    d  e           >=         0           d FALSE         1
 #> 
 #> [[2]]
 #> A multifactor::path_frame S7_object.
@@ -134,8 +124,8 @@ random_path_frame(n = 3, x = x)
 #> [[1]]
 #> a ~ b
 #> 
-#>   from to cov_operator cov_value stack component
-#> 1    a  b           >=         0 FALSE         1
+#>   from to cov_operator cov_value cov_element stack component
+#> 1    a  b           >=         0           a FALSE         1
 #> 
 #> [[3]]
 #> A multifactor::path_frame S7_object.
@@ -143,9 +133,9 @@ random_path_frame(n = 3, x = x)
 #> [[1]]
 #> d ~ c ~ b
 #> 
-#>   from to cov_operator cov_value stack component
-#> 1    d  c           >=         0 FALSE         1
-#> 2    c  b           >=         0 FALSE         1
+#>   from to cov_operator cov_value cov_element stack component
+#> 1    d  c           >=         0           d FALSE         1
+#> 2    c  b           >=         0           d FALSE         1
 #> 
 
 # Use a (possibly random) igraph as input:
@@ -215,24 +205,4 @@ trade_posts()
 #>  $ furniture   : 6 Levels: couch ... door 
 #>  $ instruments : 6 Levels: trumpet ... saxophone 
 #>  $ marbles     : 6 Levels: red marble ... sparkly marble 
-
-# Playing cards
-draw_cards(5)
-#> [1] "10♣️" "8♥️"  "3♦️"  "6♥️"  "7♣️" 
-poker_scores()
-#> A multifactor::multifactor list S7_object,
-#>     4 feature types across 3 linkmaps.
-#> 
-#>               card rank suit straight
-#> card2rank       52   13    .        .
-#> card2suit       52    .    4        .
-#> rank2straight    .   13    .       10
-#> 
-#> Values represent unique feature names in that linkmap.
-#> 
-#> @ levels:
-#>  $ card     : 52 Levels: Ace♥️ ... King♣️ 
-#>  $ rank     : 13 Levels: Ace ... King 
-#>  $ suit     :  4 Levels: hearts spades diamonds clubs 
-#>  $ straight : 10 Levels: Ace to 5 ... Royal straight 
 ```

@@ -53,24 +53,24 @@ a `linkmap` or `matrix` with the desired coverage information in the
 x <- quickbrownfox()
 .data <- c("t", "h", "e", "f", "o", "x")
 .path1 <- letter ~ word ~ constituent
-.path2 <- letter ~ word : constituent
+.path2 <- letter : word ~ constituent
 .path3 <- letter ~ word > 0.5 ~ constituent
-.path4 <- letter : word ~ constituent > 0.25
+.path <- letter : word ~ constituent > 0.25
 
 weave_coverage(x = x, .path = .path1, .data = .data)
-#> A multifactor::linkmap data.frame S7_object: 12 rows.
+#> A multifactor::linkmap data.frame S7_object: 34 rows.
 #>    letter constituent
-#> 1       e      object
-#> 2       h      object
-#> 3       o      object
-#> 4       t      object
-#> 5       e   predicate
-#> 6       o   predicate
-#> 7       e     subject
-#> 8       f     subject
-#> 9       h     subject
-#> 10      o     subject
-#>  + 2 more rows. Use `print(n = ...)` to see more rows.
+#> 1       a      object
+#> 2       d      object
+#> 3       e      object
+#> 4       g      object
+#> 5       h      object
+#> 6       l      object
+#> 7       o      object
+#> 8       t      object
+#> 9       y      object
+#> 10      z      object
+#>  + 24 more rows. Use `print(n = ...)` to see more rows.
 #> 
 #> @ levels:   2 variables: 
 #>  $ letter      : 26 Levels: a ... z 
@@ -78,19 +78,17 @@ weave_coverage(x = x, .path = .path1, .data = .data)
 #> 
 #>  and  4  metadata variables.
 weave_coverage(x = x, .path = .path2, .data = .data)
-#> A multifactor::linkmap data.frame S7_object: 12 rows.
-#>    letter constituent
-#> 1       e      object
-#> 2       h      object
-#> 3       o      object
-#> 4       t      object
-#> 5       e   predicate
-#> 6       o   predicate
-#> 7       e     subject
-#> 8       f     subject
-#> 9       h     subject
-#> 10      o     subject
-#>  + 2 more rows. Use `print(n = ...)` to see more rows.
+#> A multifactor::linkmap data.frame S7_object: 9 rows.
+#>   letter constituent
+#> 1      e      object
+#> 2      h      object
+#> 3      t      object
+#> 4      e     subject
+#> 5      f     subject
+#> 6      h     subject
+#> 7      o     subject
+#> 8      t     subject
+#> 9      x     subject
 #> 
 #> @ levels:   2 variables: 
 #>  $ letter      : 26 Levels: a ... z 
@@ -115,7 +113,7 @@ weave_coverage(x = x, .path = .path3, .data = .data)
 #>  $ constituent :  3 Levels: object predicate subject 
 #> 
 #>  and  4  metadata variables.
-weave_coverage(x = x, .path = .path4, .data = .data)
+weave_coverage(x = x, .path = .path, .data = .data)
 #> A multifactor::linkmap data.frame S7_object: 9 rows.
 #>   letter constituent
 #> 1      e      object
@@ -133,4 +131,6 @@ weave_coverage(x = x, .path = .path4, .data = .data)
 #>  $ constituent :  3 Levels: object predicate subject 
 #> 
 #>  and  4  metadata variables.
+
+.path <- uniref90 ~ ko : complex
 ```

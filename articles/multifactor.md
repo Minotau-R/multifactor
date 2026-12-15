@@ -136,7 +136,7 @@ goods — can differ.
 
 #### Visual representation of the linkmaps in our data set
 
-![](images/plot-linkmap.png)
+![](multifactor_files/figure-html/plot-linkmap-1.png)
 
 ### multifactor S7 class
 
@@ -233,6 +233,19 @@ component `linkmaps` with that type of level.
 
 #### Overview of multifactor classes and terms
 
+    #> Warning: The `label.fontsize` argument of `geom_mark_rect()` is deprecated as of ggforce
+    #> 0.6.0.
+    #> ℹ Please use the `style` aesthetic instead instead.
+    #> This warning is displayed once per session.
+    #> Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+    #> generated.
+    #> Warning: The `label.fill` argument of `geom_mark_rect()` is deprecated as of ggforce
+    #> 0.6.0.
+    #> ℹ Please use the `style` aesthetic instead instead.
+    #> This warning is displayed once per session.
+    #> Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+    #> generated.
+
 ![](multifactor_files/figure-html/multifactor-anatomy-1.png)
 
 ## `weave()` a path
@@ -289,15 +302,15 @@ included into one `linkmap`.
 `#> [[2]]`\
 `#> fruit ~ instruments ~ marbles ~ furniture ~ clothing`\
 `#> `\
-`#>          from          to cov_operator cov_value stack component`\
-`#> 1       fruit instruments           >=         0 FALSE         1`\
-`#> 2 instruments       books           >=         0 FALSE         1`\
-`#> 3       books   furniture           >=         0 FALSE         1`\
-`#> 4   furniture    clothing           >=         0 FALSE         1`\
-`#> 5       fruit instruments           >=         0 FALSE         2`\
-`#> 6 instruments     marbles           >=         0 FALSE         2`\
-`#> 7     marbles   furniture           >=         0 FALSE         2`\
-`#> 8   furniture    clothing           >=         0 FALSE         2`
+`#>          from          to cov_operator cov_value cov_element stack component`\
+`#> 1       fruit instruments           >=         0       fruit FALSE         1`\
+`#> 2 instruments       books           >=         0       fruit FALSE         1`\
+`#> 3       books   furniture           >=         0       fruit FALSE         1`\
+`#> 4   furniture    clothing           >=         0       fruit FALSE         1`\
+`#> 5       fruit instruments           >=         0       fruit FALSE         2`\
+`#> 6 instruments     marbles           >=         0       fruit FALSE         2`\
+`#> 7     marbles   furniture           >=         0       fruit FALSE         2`\
+`#> 8   furniture    clothing           >=         0       fruit FALSE         2`
 
 ## Utilities
 
@@ -326,11 +339,11 @@ for path finding and sparse matrix representation.
 `# Convert to an igraph object`\
 `g`` ``<-`` `[`as.igraph`](https://r.igraph.org/reference/as.igraph.html)`(``tp``)`\
 `g`\
-`#> IGRAPH fe83623 UN-- 6 6 -- `\
+`#> IGRAPH 1b6c8bc UN-- 6 6 -- `\
 `#> + attr: name (v/c), name (e/c), instruments_emoji (e/n), marbles_emoji`\
 `#> | (e/n), furniture_emoji (e/n), books_emoji (e/n), clothing_emoji`\
 `#> | (e/n), fruit_emoji (e/n)`\
-`#> + edges from fe83623 (vertex names):`\
+`#> + edges from 1b6c8bc (vertex names):`\
 `#> [1] books      --furniture   clothing   --furniture   books      --instruments`\
 `#> [4] fruit      --instruments furniture  --marbles     instruments--marbles`\
 `# Plot graph across data types`\
@@ -344,9 +357,9 @@ for path finding and sparse matrix representation.
 `# Convert to an igraph object`\
 `lg`` ``<-`` `[`as.igraph`](https://r.igraph.org/reference/as.igraph.html)`(``fruit2clothing``)`\
 `lg`\
-`#> IGRAPH 781f38a UN-B 12 18 -- `\
+`#> IGRAPH 8e549a8 UN-B 12 18 -- `\
 `#> + attr: type (v/l), name (v/c)`\
-`#> + edges from 781f38a (vertex names):`\
+`#> + edges from 8e549a8 (vertex names):`\
 `#>  [1] apples --t-shirt pears  --t-shirt apples --dress   oranges--dress  `\
 `#>  [5] melons --dress   grapes --dress   apples --gloves  pears  --gloves `\
 `#>  [9] apples --hat     pears  --hat     oranges--hat     melons --hat    `\
@@ -529,13 +542,13 @@ Thank you!
 
 \
 [`sessionInfo`](https://rdrr.io/r/utils/sessionInfo.html)`(``)`\
-`#> R version 4.6.1 (2026-06-24)`\
+`#> R Under development (unstable) (2026-12-10 r91052)`\
 `#> Platform: x86_64-pc-linux-gnu`\
-`#> Running under: Ubuntu 24.04.5 LTS`\
+`#> Running under: Ubuntu 26.04.1 LTS`\
 `#> `\
 `#> Matrix products: default`\
 `#> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 `\
-`#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0`\
+`#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0`\
 `#> `\
 `#> locale:`\
 `#>  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              `\
@@ -552,19 +565,20 @@ Thank you!
 `#> [1] stats     graphics  grDevices utils     datasets  methods   base     `\
 `#> `\
 `#> other attached packages:`\
-`#> [1] igraph_2.3.4      ragg_1.5.2        systemfonts_1.3.2 ggplot2_4.0.3    `\
+`#> [1] igraph_2.3.4      ragg_1.6.0        systemfonts_1.3.6 ggplot2_4.0.5    `\
 `#> [5] dplyr_1.2.1       multifactor_0.1.3`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
-`#>  [1] Matrix_1.7-6       gtable_0.3.6       jsonlite_2.0.0     compiler_4.6.1    `\
-`#>  [5] tidyselect_1.2.1   jquerylib_0.1.4    scales_1.4.0       textshaping_1.0.5 `\
+`#>  [1] Matrix_1.7-7       gtable_0.3.6       jsonlite_2.0.0     compiler_4.7.0    `\
+`#>  [5] tidyselect_1.2.1   jquerylib_0.1.4    scales_1.4.0       textshaping_1.1.0 `\
 `#>  [9] yaml_2.3.12        fastmap_1.2.0      lattice_0.23-1     R6_2.6.1          `\
 `#> [13] labeling_0.4.3     generics_0.1.4     knitr_1.52         MASS_7.3-66       `\
 `#> [17] htmlwidgets_1.6.4  forcats_1.0.1      polyclip_1.10-7    tibble_3.3.1      `\
 `#> [21] desc_1.4.3         RColorBrewer_1.1-3 bslib_0.12.0       pillar_1.11.1     `\
-`#> [25] rlang_1.3.0        cachem_1.1.0       xfun_0.62          fs_2.1.0          `\
-`#> [29] sass_0.4.10        S7_0.2.2           otel_0.2.0         cli_3.6.6         `\
-`#> [33] tweenr_2.0.3       withr_3.0.3        pkgdown_2.2.1      magrittr_2.0.5    `\
-`#> [37] digest_0.6.39      grid_4.6.1         ggforce_0.5.0      lifecycle_1.0.5   `\
-`#> [41] vctrs_0.7.3        evaluate_1.0.5     glue_1.8.1         farver_2.1.2      `\
-`#> [45] rmarkdown_2.32     tools_4.6.1        pkgconfig_2.0.3    htmltools_0.5.9`
+`#> [25] rlang_1.3.0        stringi_1.8.9      marquee_1.4.1      cachem_1.1.0      `\
+`#> [29] xfun_0.63          fs_2.1.0           sass_0.5.0         S7_1.0.1          `\
+`#> [33] otel_0.3.0         cli_3.6.6          tweenr_2.0.3       withr_3.0.3       `\
+`#> [37] pkgdown_2.2.1      magrittr_2.0.5     digest_0.6.39      grid_4.7.0        `\
+`#> [41] ggforce_0.6.0      lifecycle_1.0.5    vctrs_0.7.4        evaluate_1.0.5    `\
+`#> [45] glue_1.8.1         farver_2.1.2       rmarkdown_2.32     tools_4.7.0       `\
+`#> [49] pkgconfig_2.0.3    htmltools_0.5.9`

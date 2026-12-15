@@ -85,19 +85,13 @@
 
 ## Datasets
 
-- [`draw_cards()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
-  [`poker_scores()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
-  [`random_multifactor()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
+- [`random_multifactor()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
   [`trade_posts()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
   [`random_linkmap()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
   [`random_path_frame()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
-  : Generate and optionally draw from a poker deck.
+  : Generate a random multifactor or linkmap
 - [`trade_goods`](https://minotau-r.github.io/multifactor/reference/trade_goods.md)
   : Small data set of six types of goods.
-- [`playing_cards`](https://minotau-r.github.io/multifactor/reference/playing_cards.md)
-  : Basic names of entities in a card deck.
-- [`animals`](https://minotau-r.github.io/multifactor/reference/animals.md)
-  : Small data set of animals.
 - [`quickbrownfox`](https://minotau-r.github.io/multifactor/reference/quickbrownfox.md)
   [`quickbrownfox()`](https://minotau-r.github.io/multifactor/reference/quickbrownfox.md)
   : Example dataset using a famous pangram.

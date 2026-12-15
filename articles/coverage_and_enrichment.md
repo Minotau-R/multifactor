@@ -179,32 +179,30 @@ filtering steps.
 
 When defining a path, we can use the `:` operator as shorthand for
 complete coverage (`>= 1`). For example:
-`letter ~ word ~ constituent >= 1` is equivalent to
-`letter ~ word : constituent`.
+`letter ~ word >= 1 ~ constituent` is equivalent to
+`letter : word ~ constituent`.
 
 \
 [`weave_coverage`](https://minotau-r.github.io/multifactor/reference/weave_coverage-generic.md)`(`\
-`  x ``=`` ``fox``, .path ``=`` ``letter`` ``~`` ``word`` ``:`` ``constituent``, .data ``=`` ``input`\
+`  x ``=`` ``fox``, .path ``=`` ``letter`` ``:`` ``word`` ``~`` ``constituent``, .data ``=`` ``input`\
 `)`\
-`#> A multifactor::linkmap data.frame S7_object: 19 rows.`\
-`#>    letter constituent`\
-`#> 1       a      object`\
-`#> 2       e      object`\
-`#> 3       g      object`\
-`#> 4       h      object`\
-`#> 5       l      object`\
-`#> 6       t      object`\
-`#> 7       e   predicate`\
-`#> 8       m   predicate`\
-`#> 9       p   predicate`\
-`#> 10      r   predicate`\
-`` #>  + 9 more rows. Use `print(n = ...)` to see more rows. ``\
+`#> A multifactor::linkmap data.frame S7_object: 6 rows.`\
+`#>   letter constituent`\
+`#> 1      e      object`\
+`#> 2      h      object`\
+`#> 3      t      object`\
+`#> 4      e     subject`\
+`#> 5      h     subject`\
+`#> 6      t     subject`\
 `#> `\
 `#> @ levels:   2 variables: `\
 `#>  $ letter      : 26 Levels: a ... z `\
 `#>  $ constituent :  3 Levels: object predicate subject `\
 `#> `\
 `#>  and  4  metadata variables.`
+
+We can use `letter : word` to indicate we only want to consider words
+that are fully accounted for in our data.
 
 ![](coverage_and_enrichment_files/figure-html/weave-plot-specify2-1.png)
 
@@ -217,19 +215,19 @@ expressions. For example: `letter ~ word > 0.5 ~ constituent`.
 [`weave_coverage`](https://minotau-r.github.io/multifactor/reference/weave_coverage-generic.md)`(`\
 `  x ``=`` ``fox``, .path ``=`` ``letter`` ``~`` ``word`` ``>`` ``0.5`` ``~`` ``constituent``, .data ``=`` ``input`\
 `)`\
-`#> A multifactor::linkmap data.frame S7_object: 12 rows.`\
+`#> A multifactor::linkmap data.frame S7_object: 16 rows.`\
 `#>    letter constituent`\
 `#> 1       e      object`\
 `#> 2       h      object`\
 `#> 3       t      object`\
-`#> 4       m   predicate`\
-`#> 5       p   predicate`\
-`#> 6       s   predicate`\
-`#> 7       e     subject`\
-`#> 8       h     subject`\
-`#> 9       n     subject`\
-`#> 10      r     subject`\
-`` #>  + 2 more rows. Use `print(n = ...)` to see more rows. ``\
+`#> 4       j   predicate`\
+`#> 5       m   predicate`\
+`#> 6       p   predicate`\
+`#> 7       s   predicate`\
+`#> 8       u   predicate`\
+`#> 9       b     subject`\
+`#> 10      e     subject`\
+`` #>  + 6 more rows. Use `print(n = ...)` to see more rows. ``\
 `#> `\
 `#> @ levels:   2 variables: `\
 `#>  $ letter      : 26 Levels: a ... z `\
@@ -247,10 +245,10 @@ allows for quick hypothesis testing using the same syntax:
 
 \
 [`test_enrich`](https://minotau-r.github.io/multifactor/reference/test_enrich-generic.md)`(``x ``=`` ``fox``, .path ``=`` ``letter`` ``~`` ``constituent``, .data ``=`` ``input``)`\
-`#>           n_hits  expected  observed      fold    log_fold   p.value     p.adj`\
-`#> object         6 0.5384615 0.6000000 1.1142857  0.15611920 0.4640194 0.6759052`\
-`#> predicate      5 0.5384615 0.5555556 1.0317460  0.04508789 0.6132723 0.6759052`\
-`#> subject        8 0.5384615 0.5333333 0.9904762 -0.01380580 0.6759052 0.6759052`
+`#>           n_hits set_size expected  observed      fold   log_fold p.value p.adj`\
+`#> object         6       10        1 0.6000000 0.6000000 -0.7369656       1     1`\
+`#> predicate      5        9        1 0.5555556 0.5555556 -0.8479969       1     1`\
+`#> subject        8       15        1 0.5333333 0.5333333 -0.9068906       1     1`
 
 Alternatively,
 [`test_enrich()`](https://minotau-r.github.io/multifactor/reference/test_enrich-generic.md)
@@ -260,22 +258,22 @@ call for the same results:
 
 \
 [`test_enrich`](https://minotau-r.github.io/multifactor/reference/test_enrich-generic.md)`(``res``)`\
-`#>           n_hits  expected  observed      fold    log_fold   p.value     p.adj`\
-`#> object         6 0.5384615 0.6000000 1.1142857  0.15611920 0.4640194 0.6759052`\
-`#> predicate      5 0.5384615 0.5555556 1.0317460  0.04508789 0.6132723 0.6759052`\
-`#> subject        8 0.5384615 0.5333333 0.9904762 -0.01380580 0.6759052 0.6759052`
+`#>           n_hits set_size expected  observed      fold   log_fold p.value p.adj`\
+`#> object         6       10        1 0.6000000 0.6000000 -0.7369656       1     1`\
+`#> predicate      5        9        1 0.5555556 0.5555556 -0.8479969       1     1`\
+`#> subject        8       15        1 0.5333333 0.5333333 -0.9068906       1     1`
 
 ## Session Info
 
 \
 [`sessionInfo`](https://rdrr.io/r/utils/sessionInfo.html)`(``)`\
-`#> R version 4.6.1 (2026-06-24)`\
+`#> R Under development (unstable) (2026-12-10 r91052)`\
 `#> Platform: x86_64-pc-linux-gnu`\
-`#> Running under: Ubuntu 24.04.5 LTS`\
+`#> Running under: Ubuntu 26.04.1 LTS`\
 `#> `\
 `#> Matrix products: default`\
 `#> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 `\
-`#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0`\
+`#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0`\
 `#> `\
 `#> locale:`\
 `#>  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              `\
@@ -292,21 +290,21 @@ call for the same results:
 `#> [1] stats     graphics  grDevices utils     datasets  methods   base     `\
 `#> `\
 `#> other attached packages:`\
-`#> [1] ragg_1.5.2        systemfonts_1.3.2 ggforce_0.5.0     patchwork_1.3.2  `\
-`#> [5] ggplot2_4.0.3     stringr_1.6.0     tidyr_1.3.2       dplyr_1.2.1      `\
+`#> [1] ragg_1.6.0        systemfonts_1.3.6 ggforce_0.6.0     patchwork_1.3.2  `\
+`#> [5] ggplot2_4.0.5     stringr_1.6.0     tidyr_1.3.2       dplyr_1.2.1      `\
 `#> [9] multifactor_0.1.3`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
-`#>  [1] sass_0.4.10        generics_0.1.4     stringi_1.8.9      lattice_0.23-1    `\
-`#>  [5] digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5     grid_4.6.1        `\
-`#>  [9] RColorBrewer_1.1-3 fastmap_1.2.0      jsonlite_2.0.0     Matrix_1.7-6      `\
-`#> [13] purrr_1.2.2        scales_1.4.0       tweenr_2.0.3       textshaping_1.0.5 `\
+`#>  [1] sass_0.5.0         generics_0.1.4     stringi_1.8.9      lattice_0.23-1    `\
+`#>  [5] digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5     grid_4.7.0        `\
+`#>  [9] RColorBrewer_1.1-3 fastmap_1.2.0      jsonlite_2.0.0     Matrix_1.7-7      `\
+`#> [13] purrr_1.2.2        scales_1.4.0       tweenr_2.0.3       textshaping_1.1.0 `\
 `#> [17] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        polyclip_1.10-7   `\
-`#> [21] withr_3.0.3        cachem_1.1.0       yaml_2.3.12        otel_0.2.0        `\
-`#> [25] tools_4.6.1        forcats_1.0.1      vctrs_0.7.3        R6_2.6.1          `\
+`#> [21] withr_3.0.3        cachem_1.1.0       yaml_2.3.12        otel_0.3.0        `\
+`#> [25] tools_4.7.0        forcats_1.0.1      vctrs_0.7.4        R6_2.6.1          `\
 `#> [29] lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4  MASS_7.3-66       `\
 `#> [33] pkgconfig_2.0.3    desc_1.4.3         pkgdown_2.2.1      pillar_1.11.1     `\
-`#> [37] bslib_0.12.0       gtable_0.3.6       glue_1.8.1         xfun_0.62         `\
+`#> [37] bslib_0.12.0       gtable_0.3.6       glue_1.8.1         xfun_0.63         `\
 `#> [41] tibble_3.3.1       tidyselect_1.2.1   knitr_1.52         farver_2.1.2      `\
 `#> [45] htmltools_0.5.9    igraph_2.3.4       labeling_0.4.3     rmarkdown_2.32    `\
-`#> [49] compiler_4.6.1     S7_0.2.2`
+`#> [49] compiler_4.7.0     S7_1.0.1`

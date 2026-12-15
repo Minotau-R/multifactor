@@ -31,9 +31,10 @@ a `linkmap`
 ``` r
 # Available methods:
 as_linkmap
-#> <S7_generic> as_linkmap(x, ...) with 4 methods:
+#> <S7_generic> as_linkmap(x, ...) with 5 methods:
 #> 1: method(as_linkmap, multifactor::linkmap)
 #> 2: method(as_linkmap, new_S3_class("data.frame"))
 #> 3: method(as_linkmap, class_list)
-#> 4: method(as_linkmap, class_logical)
+#> 4: method(as_linkmap, Matrix)
+#> 5: method(as_linkmap, class_any)
 ```
