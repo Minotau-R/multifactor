@@ -100,8 +100,8 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
   if( !all(seen <- unique(terms_pf) %in% colnames(x)) ) {
     msg <- if(sum(!seen) == 1L) "Variable '" else "Variables '"
     vars <- paste(unique(terms_pf)[!seen], collapse = "', '")
-      stop(msg, vars, "' don't exist in this multifactor.", call. = FALSE)
-    }
+    stop(msg, vars, "' don't exist in this multifactor.", call. = FALSE)
+  }
   if (!length(include)) {
     include <- NULL
   }
@@ -111,7 +111,7 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
   pf_i <- path_list[[2L]]
 
   res_list <- lapply(full_path, .path_to_path_frame_df)
-  if (isTRUE(pf_i) | all(unique(unlist(pf_i)) == 1L) ) {
+  if (isTRUE(pf_i) | all(lengths(res_list) == lengths(pf_i))) {
     res <- dplyr::bind_rows(res_list, .id = "component")[c(2L, 3L, 1L)]
     res <- cbind.data.frame(res, `rownames<-`(pf[, -c(1L, 2L)], NULL))
   } else {
@@ -123,61 +123,13 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
     )
     res <- dplyr::bind_rows(res, .id = "component")
   }
-  #
-  #
-  #
-  # # Simple cases without complicated paths or coverage
-  # if(NROW(pf) == NROW(res)) {
-  #   pf_expand <- `rownames<-`(as.data.frame(pf)[, -c(1L, 2L)], NULL)
-  # # } else {
-  # #   pf_expand <- as.data.frame(pf)[ii, -c(1L, 2L), drop = FALSE]
-  # #   pf_expand[["cov_operator"]][-c(match_to, NROW(pf_expand))] <- ">="
-  # #   pf_expand[["cov_value"]][-c(match_to, NROW(pf_expand))] <- 0
-  #   } else if (NROW(unique.data.frame(pf[, -c(1L, 2L)])) == 1L) {
-  #   pf_expand <- `rownames<-`(as.data.frame(pf)[, -c(1L, 2L)], NULL)
-  # } else {
-  #   match_to <- match(include, res[["to"]])
-  #   ii <- rep.int(
-  #     seq_len(NROW(pf) ), diff(c(0L, match_to, NROW(res)))
-  #   )
-  #   pf_expand <- as.data.frame(pf)[ii, -c(1L, 2L), drop = FALSE]
-  #   pf_expand[["cov_operator"]][-c(match_to, NROW(pf_expand))] <- ">="
-  #   pf_expand[["cov_value"]][-c(match_to, NROW(pf_expand))] <- 0
-  # }
-  # res <- cbind.data.frame(res, pf_expand)
-  #
-  # if(.check_pf_uses_coverage(pf)) {
-  #   cov_to <- as.character(pf[["to"]][.check_pf_cov_bool(pf)])
-  #   not_cov <- setdiff(seq_len(NROW(res)), match(cov_to, res[["to"]]))
-  #   res[["cov_operator"]][not_cov] <- ">="
-  #   res[["cov_value"]][not_cov] <- 0
-  # }
-  # Now fix component position from 3 to end, then return.
   c_i <- which(colnames(res) == "component")
   col_order <- c(setdiff(seq.int(NCOL(res)), c_i), c_i)
   res <- res[, col_order, drop = FALSE]
   res
-  }
+}
 
 
-  # I want to keep coverage information when expanding/fitting the path
-  # I may want to have the res come back as a list, with each entry one step
-  # defined in the path.
-  #
-  # TODO Proposed solution:
-  # How about: use the 'include' variable. it will have one length for every
-  # defined step between from and to and can be matched to from and to vars in pf.
-  #
-  # if(any(cov_i <- .check_pf_cov_bool(pf))) {
-  #   cov_exprs <- .pf_cov_exprs(pf)
-  #
-  #   cov_vars <- vapply(
-  #     .coverage_get_terms_list(terms_pf, cov_i), tail, 1L,
-  #     FUN.VALUE = character(1L)
-  #   )
-  #
-  #   i <- lapply(i, .restore_coverage, cov_vars, cov_exprs)
-  # }
 
 .restore_coverage <- function(x, cov_vars, cov_exprs) {
   inds <- lapply(cov_vars, match, x[["to"]])
@@ -228,7 +180,7 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
     i <- lapply(paths, function(x) {
       l <- lengths(x)
       l[1L] <- l[1L] - 1L
-      l
+      rep(seq_along(l), times = l)
     }
     )
   } else {
