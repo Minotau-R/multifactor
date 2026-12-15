@@ -41,11 +41,13 @@ x <- quickbrownfox()
 .path1 <- letter ~ word ~ constituent
 .path2 <- letter : word ~ constituent
 .path3 <- letter ~ word > 0.5 ~ constituent
-.path4 <- letter : word ~ constituent > 0.25
+.path <- letter : word ~ constituent > 0.25
 
 weave_coverage(x = x, .path = .path1, .data = .data)
 weave_coverage(x = x, .path = .path2, .data = .data)
 weave_coverage(x = x, .path = .path3, .data = .data)
-weave_coverage(x = x, .path = .path4, .data = .data)
+weave_coverage(x = x, .path = .path, .data = .data)
+
+.path <- uniref90 ~ ko : complex
 
 }
