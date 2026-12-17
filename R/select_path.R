@@ -71,7 +71,7 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
       "At least one side of '.path' must include variables combined by '+'."
     )
   },
-  weave <- if (.check_pf_uses_stack(pf)) stop(
+  weave = if (.check_pf_uses_stack(pf)) stop(
     "`weave()` '.path' cannot contain '+'. ",
     "Use `stack()` to prepare input."
   ),
