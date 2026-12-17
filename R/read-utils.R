@@ -65,4 +65,4 @@ read_adjacency_list <- function(file, sep = "\t", quote = "'\"", col.names = c("
   grepl("^(?:file|ftp|ftps|http|https)://", x)
 } else FALSE
 
-.is_compressed <- function(x) grepl("(?:gz|bz|xz|zstd|zip)$", x)
+.is_compressed <- function(x) grepl("\\.(gz|bz2|xz|zst|zip)$", x)
