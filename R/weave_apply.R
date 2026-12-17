@@ -59,7 +59,7 @@ S7::method(weave_apply, multifactor) <- function(
   } else {
     FUN <- match.fun(.fun)
     # Apply FUN over each subset of X indexed by IDX
-    res <- lapply(X = IDX, FUN = function(iii) FUN(.data[iii, ]), ...)
+    res <- lapply(X = IDX, FUN = function(iii) FUN(.data[iii, , drop = FALSE]), ...)
   }
   return(res)
 }
