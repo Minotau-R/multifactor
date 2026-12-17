@@ -5,14 +5,12 @@
 \alias{test_enrich}
 \title{Statistically estimate enrichment using relational data}
 \usage{
-test_enrich(x, ..., .data = NULL)
+test_enrich(x, ...)
 }
 \arguments{
 \item{x}{input object}
 
 \item{...}{additional arguments}
-
-\item{.data}{an R object, such as tabular data.}
 }
 \value{
 a linkmap.

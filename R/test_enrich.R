@@ -23,91 +23,109 @@
 #'
 NULL
 
-method(test_enrich, multifactor) <- function(
-        x, .path, .data = NULL,
-        .data_column = "row.names",
-        log_base = 2L,
-        method = list(fisher = c(alternative = "greater"))
+S7::method(test_enrich, multifactor) <- function(
+        x, .path, .data = NULL, method = "fisher.test", method_args = list(),
+        return_tibble = TRUE, minimal = FALSE, log_base = 2L, ...
 ) {
-    x <- weave_coverage(
-        x = x, .path = .path, .data = .data,
-        subset = FALSE, metric = .coverage_metrics,
-        out.format = "linkmap",
-        .data_column = .data_column
-        )
+    method <- match.fun(method)
+    x_lm <- weave_coverage(
+        x = x, .path = .path, .data = .data, subset = TRUE,
+        metric = .coverage_metrics, out.format = "linkmap", ...
+    )
 
     .test_enrich.linkmap(
-        x = x, .path = .path, .data = .data, .data_column = .data_column,
-        log_base = log_base, method = method
-        )
+        x_lm, x_lm@.data, method, method_args, return_tibble, minimal, log_base
+    )
 }
 
 
 S7::method(test_enrich, linkmap) <- function(
-        x, .path = formula(x), .data = NULL,
-        .data_column = "row.names",
-        log_base = 2L,
-        method = list(fisher = c(alternative = "greater"))
-) .test_enrich.linkmap(x, .path, .data, .data_column, log_base, method)
+        x, .data = NULL, method = "fisher.test", method_args = list(),
+        return_tibble = TRUE, minimal = FALSE, log_base = 2L
+) .test_enrich.linkmap(
+    x, .data, method, method_args, return_tibble, minimal, log_base
+    )
 
-
+#' @importFrom rlang inject
+#' @importFrom broom tidy
+#' @noRd
+#'
 .test_enrich.linkmap <- function(
-        x, .path = formula(x), .data = NULL,
-        .data_column = "row.names",
-        log_base = 2L,
-        method = list(fisher = c(alternative = "greater"))
-) {
+        x, .data, method = "fisher.test", method_args = list(),
+        return_tibble = TRUE, minimal = FALSE, log_base = 2L
+        ) {
 
-    if(!all(c("element_type", "set_count", "set_size") %in% colnames(x@metadata))) {
-        .tempdata <- .data_coverage_to_vector(.data, .data_column)
-        x <- .linkmap_add_coverage(
-            x[[.rows_with_col(x@map, all.vars(.path))]],
-            all.vars(.path), .tempdata, .coverage_metrics
-        )
-
-        x <- as_linkmap(x)
+    stopifnot(
+        "'method_args' must be a list." =
+            is.list(method_args),
+        "No coverage data found in @metadata property of 'x'. " =
+            all(c("set_count", "set_size") %in% colnames(x@metadata))
+    )
+    if(missing(.data) | is.null(.data)) {
+        .data <- x@.data
     }
-
+    if(is.null(.data)) {
+        stop("Cannot test enrichment; '.data' and 'x@.data' are both empty.")
+    }
     i <- stats::reformulate(colnames(x)[[2L]])
     mm <- as.data.frame(x)
 
     # q = actual hits, m = possible hits, n = possible misses, k = n_draws
     q <- tapply(mm, i, function(xx) max(0, unique(xx[["set_count"]])))
     m <- tapply(mm, i, function(xx) max(0, unique(xx[["set_size"]])))
-    n <- nlevels(mm[[1L]]) - unlist(m)
-    k <- length(unique(mm[[1L]]))
+    n <- nlevels(.data) - unlist(m)
+    k <- length(unique(.data))
 
-    cont_df <- data.frame(q, m, n, k)
-    expected <- k / (m + n)
-    observed <- q / m
-    fold <- observed / expected
-    log_fold <- log(fold, log_base)
+    res <- .contingency_matrix_list(q, m, n, k)
 
-    p.value <- switch(
-        names(method),
-           fisher = .enrich_test_fisher(q, m, n, k, method[["fisher"]])
-    )
-    p.adj <- stats::p.adjust(p.value, method = "BH")
-
-    res <- data.frame(
-        n_hits = q, set_size = m,
-        expected, observed, fold, log_fold, p.value, p.adj
-        )
-    res <- res[res[["set_size"]] != 0, ]
-
+    if(length(method_args) == 0L) {
+        res <- lapply(res, method)
+    } else {
+        res <- rlang::inject(lapply(res, method, !!!method_args))
+    }
+    names(res) <- rownames(q)
+    if(return_tibble) {
+        res <- dplyr::bind_rows(lapply(res, broom::tidy), .id = "term")
+        if(!minimal) res <- .add_to_res_tidy(res, q, m, n, k, log_base)
+        res <- res[res[["set_size"]] != 0, ]
+        res[["p.adj"]] <- stats::p.adjust(res[["p.value"]], method = "BH")
+    }
     res
 }
 
+.contingency_matrix_list <- function(q, m, n, k) lapply(
+    seq_along(q), function(i) matrix(
+        c(q[i], k - q[i], m[i] - q[i], n[i] - k + q[i]),
+        nrow = 2L)
+)
 
+.add_to_res_tidy <- function(res, q, m, n, k, log_base) {
+    prop_exp <- m / (m + n)
 
-#' @importFrom stats phyper
-.enrich_test_fisher <- function(q, m, n, k, method) {
-    alt <- match.arg(method[["alternative"]], c("greater", "less"))
-    p <- switch(
-        alt,
-        greater   = phyper(q -1L, m, n, k, lower.tail = FALSE ),
-        less      = phyper(q, m, n, k, lower.tail = TRUE )
+    n_exp      <- k * (prop_exp)
+    prop_obs   <- q / m
+    fold       <- prop_obs / prop_exp
+    log_fold   <- log(fold, log_base)
+
+    i_end <- seq.int(which(colnames(res) == "method"), NCOL(res))
+
+    res <- data.frame(
+        res[-i_end], n_draws = k, set_size = m, n_hits = q, n_exp,
+        fold, log_fold, res[i_end]
     )
-    p
+    res
 }
+
+#'
+#'
+#' #' @importFrom stats phyper
+#' .enrich_test_fisher <- function(q, m, n, k, method) {
+#'     alt <- match.arg(method[["alternative"]], c("greater", "less"))
+#'     p <- switch(
+#'         alt,
+#'         greater   = phyper(q -1L, m, n, k, lower.tail = FALSE ),
+#'         less      = phyper(q, m, n, k, lower.tail = TRUE )
+#'     )
+#'     p
+#' }
 

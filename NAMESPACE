@@ -63,6 +63,7 @@ importFrom(S7,
   new_object,
   new_property
 )
+importFrom(broom,tidy)
 importFrom(dplyr,
   bind_rows,
   relocate
@@ -96,6 +97,7 @@ importFrom(rlang,
   dots_list,
   f_lhs,
   f_rhs,
+  inject,
   is_call_simple,
   is_missing
 )
@@ -103,7 +105,6 @@ importFrom(stats,
   as.formula,
   formula,
   p.adjust,
-  phyper,
   reformulate,
   runif,
   terms
