@@ -173,7 +173,6 @@ select_path <- S7::new_generic("select_path", "x", function(x, .path, ...) {
 #'     enrichment through a relational object.
 #' @param x input object
 #' @param ... additional arguments
-#' @param .data an R object, such as tabular data.
 #' @export
 #' @importFrom S7 S7_dispatch
 #' @returns a linkmap.
@@ -182,5 +181,5 @@ select_path <- S7::new_generic("select_path", "x", function(x, .path, ...) {
 #' test_enrich
 #'
 test_enrich <- S7::new_generic(
-  "test_enrich", "x", function(x, ..., .data = NULL) { S7::S7_dispatch() }
+  "test_enrich", "x", function(x, ...) { S7::S7_dispatch() }
   )

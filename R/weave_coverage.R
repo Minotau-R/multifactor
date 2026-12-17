@@ -50,15 +50,19 @@ S7::method(weave_coverage, multifactor) <- function(
   )
   out.format <- match.arg(out.format, c("linkmap", "matrix"))
 
-  .data <- .data_coverage_to_vector(.data, .data_column)
-
   pf <- .check_parse_path(x, .path, "weave_coverage")
   pf <- .pf_set_coverage_default_tail(pf)
+
+  .data <- .data_factor(levels(x)[[as.character(pf[1L,1L])]], .data, .data_column)
+
   element_shift <- .need_bw_weave_element(pf)
 
   if(element_shift) {
     res <- .coverage_element_shift(x, pf, .data)
     e_type <- unique(as.character(pf[["cov_element"]]))[2L]
+    .data <- .data_factor(levels(x)[[e_type]], res[[2L]], .data_column)
+    res <- res[[1L]]
+
   } else {
     res <- .component_apply(
       pf, .weave_cov_full_path,
@@ -68,7 +72,7 @@ S7::method(weave_coverage, multifactor) <- function(
   }
 
   if(NROW(res) > 1L) {
-      res <- .background_weave2(x, pf, res, e_type)
+      res <- .background_weave(x, pf, res, e_type)
   }
 
   if(subset) {
@@ -86,9 +90,25 @@ S7::method(weave_coverage, multifactor) <- function(
 
   if (out.format == "matrix") {
     res <- `as.matrix.multifactor::linkmap`(res)
+  } else {
+    res@.data <- .data
   }
   res
 }
+
+.data_factor <- function(levels, .data, .data_column) {
+  .data <- .data_coverage_to_vector(.data, .data_column)
+  .check_data_in_linkmap(levels, .data)
+  .data <- factor(.data, levels)
+  .data
+}
+
+.check_data_in_linkmap <- function(levels, .data) if(
+  any(i <- !.data %in% levels)
+) stop(
+  "User-provided '.data' must be elements from the first linkmap column.",
+  "\n  variables not in linkmap: '", paste(.data[i], collapse = "', '"), "'."
+)
 
 .coverage_element_shift <- function(x, pf, .data) {
   pf_tail <- pf[.pf_where_new_element(pf), , drop = FALSE]
@@ -108,7 +128,7 @@ S7::method(weave_coverage, multifactor) <- function(
     pf_tail, .weave_cov_full_path, x = x, .data = .data_tail, .bind = TRUE
   )
   res <- .merge_coverage_elements(x, res_head, res_tail, from, e_type, to)
-  res
+  list(res = res, .data = .data_tail)
 }
 
 
@@ -196,7 +216,7 @@ res
   function(res, element_type) unique(as.character(res[[element_type]]))
 
 
-.background_weave2 <- function(x, pf, res, e_type) {
+.background_weave <- function(x, pf, res, e_type) {
   terms_pf <- terms(pf)
   pf_e <- .pf_sub_e(pf, e_type)
   from_to <- intersect(.pf_from_to(pf_e), .pf_from_to(pf))
@@ -214,23 +234,23 @@ res
 }
 
 
-.background_weave <- function(x, pf, res) {
-  if(.need_bg_weave(pf)) {
-    terms_pf <- terms(pf)
-    if(.need_bw_weave_element(pf)) {
-      pf <- pf[.pf_where_new_element(pf), , drop = FALSE]
-      terms_pf <- terms(pf)
-    }
-    pf[["cov_operator"]] <- ">="
-    pf[["cov_value"]] <- 0
-    x_bw <- .component_apply(
-      pf, .weave_cov_full_path, x = x, .data = NULL, .bind = TRUE
-    )[c(.pf_from_to(pf), "set_size")]
-
-    res <- .backweave_adjust_res(res, x_bw, terms_pf)
-  }
-  res
-}
+# .background_weave_old <- function(x, pf, res) {
+#   if(.need_bg_weave(pf)) {
+#     terms_pf <- terms(pf)
+#     if(.need_bw_weave_element(pf)) {
+#       pf <- pf[.pf_where_new_element(pf), , drop = FALSE]
+#       terms_pf <- terms(pf)
+#     }
+#     pf[["cov_operator"]] <- ">="
+#     pf[["cov_value"]] <- 0
+#     x_bw <- .component_apply(
+#       pf, .weave_cov_full_path, x = x, .data = NULL, .bind = TRUE
+#     )[c(.pf_from_to(pf), "set_size")]
+#
+#     res <- .backweave_adjust_res(res, x_bw, terms_pf)
+#   }
+#   res
+# }
 
 .need_bw_weave_element <- function(pf) any(.pf_where_new_element(pf))
 
@@ -251,9 +271,6 @@ res
   res[["coverage"]] <- res[["set_count"]] / res[["set_size"]]
   res
 }
-
-# TODO during the for-loop, coverage should always be computed on tail-1 ~ tail
-# for a specified threshold. Currently, I think I'm rather doing head ~ tail.
 
 .coverage_for_loop <- function(x, pf, terms_pf, .data) {
   terms_list <- .coverage_get_terms_list(terms_pf, .check_pf_cov_bool(pf))
@@ -326,14 +343,7 @@ res
   }
 }
 
-.as_cont_matrix <- function(x) {
-  q <- x[1L]
-  m <- x[2L]
-  n <- x[3L]
-  k <- x[4L]
 
-  matrix(c(q, m - q, k - q, n - (k - q)), 2L, 2L)
-}
 
 #' given a linkmap x, calculate enrichment of all_terms positions 1 ~ 2,
 #' with optional .data character vector

@@ -9,10 +9,14 @@
 #' @slot levels `Named list` of character vectors depicting levels.
 #' @slot metadata `data.frame`. Optional. Used to store additional data or
 #'     application-specific tags.
+#' @slot .data Optional `named list` of two character vectors; `.data` and
+#'     `.element_data`. Default: NULL
 #' @param x `data.frame` with two named columns that can be coerced to factors.
 #'     Optionally, additional columns will be stored as metadata.
 #' @param metadata Optional `data.frame` with same number of rows as x. Contains
 #'     information about the feature link in that row.
+#' @param .data Optional `named list` of two character vectors; `.data` and
+#'     `.element_data`. Default: NULL
 #' @returns a `linkmap` object.
 #' @examples
 #' # Generate random linkage input
@@ -44,9 +48,21 @@ linkmap <- S7::new_class(
     metadata = S7::new_property(
       class = S7::class_data.frame,
       getter = function(self) self@metadata
+    ),
+    .data = S7::new_property(
+      class = S7::class_factor,
+      getter = function(self) self@.data,
+      setter = function(self, value) {
+        if(!length(value)) {
+          self@.data <- factor()
+        } else {
+          self@.data <- value
+        }
+        self
+      }
     )
   ),
-  constructor = function(x, metadata = NULL) {
+  constructor = function(x, metadata = NULL, .data = factor()) {
     # Check input
     stopifnot(.check_input_df(x))
 
@@ -71,7 +87,7 @@ linkmap <- S7::new_class(
     x <- `row.names<-.data.frame`(x, NULL)
     metadata <- metadata[i, , drop = FALSE]
     metadata <- `row.names<-.data.frame`(metadata, NULL)
-    S7::new_object(x, metadata = metadata)
+    S7::new_object(x, metadata = metadata, .data = .data)
   },
   validator = function(self) {
     if (!is.data.frame(self)) {

@@ -4,7 +4,7 @@
 \alias{linkmap}
 \title{linkmap S7 container class}
 \usage{
-linkmap(x, metadata = NULL)
+linkmap(x, metadata = NULL, .data = factor())
 }
 \arguments{
 \item{x}{\code{data.frame} with two named columns that can be coerced to factors.
@@ -12,6 +12,9 @@ Optionally, additional columns will be stored as metadata.}
 
 \item{metadata}{Optional \code{data.frame} with same number of rows as x. Contains
 information about the feature link in that row.}
+
+\item{.data}{Optional \verb{named list} of two character vectors; \code{.data} and
+\code{.element_data}. Default: NULL}
 }
 \value{
 a \code{linkmap} object.
@@ -28,6 +31,9 @@ for \code{linkmap} aim to follow \code{factor} behaviour.
 
 \item{\code{metadata}}{\code{data.frame}. Optional. Used to store additional data or
 application-specific tags.}
+
+\item{\code{.data}}{Optional \verb{named list} of two character vectors; \code{.data} and
+\code{.element_data}. Default: NULL}
 }}
 
 \examples{

@@ -143,15 +143,17 @@ S7::method(weave_apply, multifactor) <- function(
 #'
 .data_coverage_to_vector <- function(.data, .i = "row.names") {
   if (!length(.data)) {
-    res <- NULL
+    res <- factor()
+  } else if (is.factor(.data)) {
+    res <- as.character(.data)
   } else if (is.character(.data)) {
     res <- .data
   } else {
     if (.i == "row.names") {
       res <- row.names(.data)
     } else {
-      res <- .data[[.i]]
+      res <- as.character(.data[[.i]])
     }
   }
-  return(res)
+  res
 }
