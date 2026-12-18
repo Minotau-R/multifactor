@@ -38,16 +38,15 @@ Perform enrichtment analysis from a weave
 # Load the quick brown fox data set
 x <- quickbrownfox()
 .data <- c("t", "h", "e", "f", "o", "x")
-.path1 <- letter ~ word ~ constituent
-.path2 <- letter : word ~ constituent
-.path3 <- letter ~ word > 0.5 ~ constituent
-.path <- letter : word ~ constituent > 0.25
 
-weave_coverage(x = x, .path = .path1, .data = .data)
-weave_coverage(x = x, .path = .path2, .data = .data)
-weave_coverage(x = x, .path = .path3, .data = .data)
-weave_coverage(x = x, .path = .path, .data = .data)
+# Use '.path' to control coverage thresholds
+(res1 <- weave_coverage(x, letter ~ word ~ constituent, .data))
+(res2 <- weave_coverage(x, letter : word ~ constituent, .data))
+(res3 <- weave_coverage(x, letter ~ word > 0.5 ~ constituent, .data))
+(res4 <- weave_coverage(x, letter : word ~ constituent > 0.3, .data))
 
-.path <- uniref90 ~ ko : complex
-
+test_enrich(res1)
+test_enrich(res2)
+test_enrich(res3)
+test_enrich(res4)
 }

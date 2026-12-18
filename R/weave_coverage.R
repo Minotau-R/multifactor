@@ -23,18 +23,17 @@
 #' # Load the quick brown fox data set
 #' x <- quickbrownfox()
 #' .data <- c("t", "h", "e", "f", "o", "x")
-#' .path1 <- letter ~ word ~ constituent
-#' .path2 <- letter : word ~ constituent
-#' .path3 <- letter ~ word > 0.5 ~ constituent
-#' .path <- letter : word ~ constituent > 0.25
 #'
-#' weave_coverage(x = x, .path = .path1, .data = .data)
-#' weave_coverage(x = x, .path = .path2, .data = .data)
-#' weave_coverage(x = x, .path = .path3, .data = .data)
-#' weave_coverage(x = x, .path = .path, .data = .data)
+#' # Use '.path' to control coverage thresholds
+#' (res1 <- weave_coverage(x, letter ~ word ~ constituent, .data))
+#' (res2 <- weave_coverage(x, letter : word ~ constituent, .data))
+#' (res3 <- weave_coverage(x, letter ~ word > 0.5 ~ constituent, .data))
+#' (res4 <- weave_coverage(x, letter : word ~ constituent > 0.3, .data))
 #'
-#' .path <- uniref90 ~ ko : complex
-#'
+#' test_enrich(res1)
+#' test_enrich(res2)
+#' test_enrich(res3)
+#' test_enrich(res4)
 NULL
 
 .coverage_metrics <- c("set_count", "set_size", "coverage")
@@ -78,7 +77,7 @@ S7::method(weave_coverage, multifactor) <- function(
   if(subset) {
     res <- .eval_sub_res(pf, res)
   }
-  if(length(dim(res)) != 2L) stop(
+  if(NROW(res) == 0L | length(dim(res)) != 2L) stop(
     "Path exists, but no features in '.data' passed the defined threshold.",
     call. = FALSE
   )
@@ -221,7 +220,6 @@ res
   pf_e <- .pf_sub_e(pf, e_type)
   from_to <- intersect(.pf_from_to(pf_e), .pf_from_to(pf))
 
-
   pf_e[["cov_operator"]] <- ">="
   pf_e[["cov_value"]] <- 0
 
@@ -257,7 +255,7 @@ res
 .pf_where_new_element <-
   function(pf) pf[["cov_element"]] != pf[["cov_element"]][1L]
 
-.need_bg_weave <- function(pf) NROW(pf) > 1L
+# .need_bg_weave <- function(pf) NROW(pf) > 1L
 
 .backweave_adjust_res <- function(res, x_bw, terms_pf, e_type) {
   to_from <- c(tail(terms_pf, 1L), terms_pf[1L])
