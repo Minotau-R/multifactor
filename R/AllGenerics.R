@@ -56,7 +56,7 @@ as_multifactor <- S7::new_generic("as_multifactor", "x")
 #' # Available methods:
 #' as_path_frame
 #'
-as_path_frame <- S7::new_generic("path_frame", "x", function(x, ...) {
+as_path_frame <- S7::new_generic("as_path_frame", "x", function(x, ...) {
   x <- .catch_deparse_path({{x}})
   S7::S7_dispatch()
 })
@@ -113,7 +113,7 @@ weave <- S7::new_generic("weave", "x", function(x, .path, ...) {
 #' # Available methods:
 #' weave_coverage
 #'
-weave_coverage <- S7::new_generic("weave", "x", function(x, .path, ...) {
+weave_coverage <- S7::new_generic("weave_coverage", "x", function(x, .path, ...) {
   S7::S7_dispatch()
 })
 
