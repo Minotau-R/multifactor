@@ -50,7 +50,7 @@
   )
   # Include metadata if it exits
   if (NCOL(mm <- x@metadata) > 0L) {
-    for (m in NCOL(mm)) edge_attr(g, colnames(mm)[m]) <- mm[[m]]
+    for (m in seq_len(NCOL(mm))) edge_attr(g, colnames(mm)[m]) <- mm[[m]]
   }
   return(g)
 }
