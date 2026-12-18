@@ -33,6 +33,6 @@ a `linkmap` or `matrix`.
 ``` r
 # Available methods:
 weave_coverage
-#> <S7_generic> weave(x, .path, ...) with 1 methods:
-#> 1: method(weave, multifactor::multifactor)
+#> <S7_generic> weave_coverage(x, .path, ...) with 1 methods:
+#> 1: method(weave_coverage, multifactor::multifactor)
 ```
