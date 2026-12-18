@@ -339,11 +339,11 @@ for path finding and sparse matrix representation.
 `# Convert to an igraph object`\
 `g`` ``<-`` `[`as.igraph`](https://r.igraph.org/reference/as.igraph.html)`(``tp``)`\
 `g`\
-`#> IGRAPH 824d31c UN-- 6 6 -- `\
+`#> IGRAPH 052d1a6 UN-- 6 6 -- `\
 `#> + attr: name (v/c), name (e/c), instruments_emoji (e/n), marbles_emoji`\
 `#> | (e/n), furniture_emoji (e/n), books_emoji (e/n), clothing_emoji`\
 `#> | (e/n), fruit_emoji (e/n)`\
-`#> + edges from 824d31c (vertex names):`\
+`#> + edges from 052d1a6 (vertex names):`\
 `#> [1] books      --furniture   clothing   --furniture   books      --instruments`\
 `#> [4] fruit      --instruments furniture  --marbles     instruments--marbles`\
 `# Plot graph across data types`\
@@ -357,9 +357,9 @@ for path finding and sparse matrix representation.
 `# Convert to an igraph object`\
 `lg`` ``<-`` `[`as.igraph`](https://r.igraph.org/reference/as.igraph.html)`(``fruit2clothing``)`\
 `lg`\
-`#> IGRAPH 55265ec UN-B 12 18 -- `\
+`#> IGRAPH 86f568d UN-B 12 18 -- `\
 `#> + attr: type (v/l), name (v/c)`\
-`#> + edges from 55265ec (vertex names):`\
+`#> + edges from 86f568d (vertex names):`\
 `#>  [1] apples --t-shirt pears  --t-shirt apples --dress   oranges--dress  `\
 `#>  [5] melons --dress   grapes --dress   apples --gloves  pears  --gloves `\
 `#>  [9] apples --hat     pears  --hat     oranges--hat     melons --hat    `\
@@ -526,7 +526,7 @@ Thank you!
 `#> To cite package 'multifactor' in publications use:`\
 `#> `\
 `#>   Bastiaanssen T, Benedetti G (????). _multifactor: S7 Classes for`\
-`#>   Relational Data_. R package version 0.1.3,`\
+`#>   Relational Data_. R package version 0.1.4,`\
 `#>   <https://github.com/Minotau-R/multifactor>.`\
 `#> `\
 `#> A BibTeX entry for LaTeX users is`\
@@ -534,7 +534,7 @@ Thank you!
 `#>   @Manual{,`\
 `#>     title = {multifactor: S7 Classes for Relational Data},`\
 `#>     author = {Thomaz Bastiaanssen and Giulio Benedetti},`\
-`#>     note = {R package version 0.1.3},`\
+`#>     note = {R package version 0.1.4},`\
 `#>     url = {https://github.com/Minotau-R/multifactor},`\
 `#>   }`
 
@@ -542,7 +542,7 @@ Thank you!
 
 \
 [`sessionInfo`](https://rdrr.io/r/utils/sessionInfo.html)`(``)`\
-`#> R Under development (unstable) (2026-12-10 r91052)`\
+`#> R Under development (unstable) (2026-12-15 r91103)`\
 `#> Platform: x86_64-pc-linux-gnu`\
 `#> Running under: Ubuntu 26.04.1 LTS`\
 `#> `\
@@ -566,19 +566,20 @@ Thank you!
 `#> `\
 `#> other attached packages:`\
 `#> [1] igraph_2.3.4      ragg_1.6.0        systemfonts_1.3.6 ggplot2_4.0.5    `\
-`#> [5] dplyr_1.2.1       multifactor_0.1.3`\
+`#> [5] dplyr_1.2.1       multifactor_0.1.4`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
-`#>  [1] Matrix_1.7-7       gtable_0.3.6       jsonlite_2.0.0     compiler_4.7.0    `\
-`#>  [5] tidyselect_1.2.1   jquerylib_0.1.4    scales_1.4.0       textshaping_1.1.0 `\
-`#>  [9] yaml_2.3.12        fastmap_1.2.0      lattice_0.23-1     R6_2.6.1          `\
-`#> [13] labeling_0.4.3     generics_0.1.4     knitr_1.52         MASS_7.3-66       `\
-`#> [17] htmlwidgets_1.6.4  forcats_1.0.1      polyclip_1.10-7    tibble_3.3.1      `\
-`#> [21] desc_1.4.3         RColorBrewer_1.1-3 bslib_0.12.0       pillar_1.11.1     `\
-`#> [25] rlang_1.3.0        stringi_1.8.9      marquee_1.4.1      cachem_1.1.0      `\
-`#> [29] xfun_0.63          fs_2.1.0           sass_0.5.0         S7_1.0.1          `\
-`#> [33] otel_0.3.0         cli_3.6.6          tweenr_2.0.3       withr_3.0.3       `\
-`#> [37] pkgdown_2.2.1      magrittr_2.0.5     digest_0.6.39      grid_4.7.0        `\
-`#> [41] ggforce_0.6.0      lifecycle_1.0.5    vctrs_0.7.4        evaluate_1.0.5    `\
-`#> [45] glue_1.8.1         farver_2.1.2       rmarkdown_2.32     tools_4.7.0       `\
-`#> [49] pkgconfig_2.0.3    htmltools_0.5.9`
+`#>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        stringi_1.8.9     `\
+`#>  [5] lattice_0.23-1     digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5    `\
+`#>  [9] grid_4.7.0         RColorBrewer_1.1-3 fastmap_1.2.0      jsonlite_2.0.0    `\
+`#> [13] Matrix_1.7-8       backports_1.5.1    purrr_1.3.0        scales_1.4.0      `\
+`#> [17] tweenr_2.0.3       textshaping_1.1.0  jquerylib_0.1.4    cli_3.6.6         `\
+`#> [21] rlang_1.3.0        polyclip_1.10-7    withr_3.0.3        cachem_1.1.0      `\
+`#> [25] yaml_2.3.12        otel_0.3.0         tools_4.7.0        forcats_1.0.1     `\
+`#> [29] broom_1.0.13       vctrs_0.7.4        R6_2.6.1           lifecycle_1.0.5   `\
+`#> [33] fs_2.1.0           htmlwidgets_1.6.4  MASS_7.3-66        pkgconfig_2.0.3   `\
+`#> [37] desc_1.4.3         pkgdown_2.2.1      marquee_1.4.1      pillar_1.11.1     `\
+`#> [41] bslib_0.12.0       gtable_0.3.6       glue_1.8.1         ggforce_0.6.0     `\
+`#> [45] xfun_0.64          tibble_3.3.1       tidyselect_1.2.1   knitr_1.52        `\
+`#> [49] farver_2.1.2       htmltools_0.5.9    rmarkdown_2.32     labeling_0.4.3    `\
+`#> [53] compiler_4.7.0     S7_1.0.1`

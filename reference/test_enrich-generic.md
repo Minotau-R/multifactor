@@ -6,7 +6,7 @@ through a relational object.
 ## Usage
 
 ``` r
-test_enrich(x, ..., .data = NULL)
+test_enrich(x, ...)
 ```
 
 ## Arguments
@@ -19,10 +19,6 @@ test_enrich(x, ..., .data = NULL)
 
   additional arguments
 
-- .data:
-
-  an R object, such as tabular data.
-
 ## Value
 
 a linkmap.
@@ -32,7 +28,7 @@ a linkmap.
 ``` r
 # Available methods:
 test_enrich
-#> <S7_generic> test_enrich(x, ..., .data = NULL) with 2 methods:
+#> <S7_generic> test_enrich(x, ...) with 2 methods:
 #> 1: method(test_enrich, multifactor::linkmap)
 #> 2: method(test_enrich, multifactor::multifactor)
 ```

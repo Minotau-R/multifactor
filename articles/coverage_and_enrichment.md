@@ -245,10 +245,18 @@ allows for quick hypothesis testing using the same syntax:
 
 \
 [`test_enrich`](https://minotau-r.github.io/multifactor/reference/test_enrich-generic.md)`(``x ``=`` ``fox``, .path ``=`` ``letter`` ``~`` ``constituent``, .data ``=`` ``input``)`\
-`#>           n_hits set_size expected  observed      fold   log_fold p.value p.adj`\
-`#> object         6       10        1 0.6000000 0.6000000 -0.7369656       1     1`\
-`#> predicate      5        9        1 0.5555556 0.5555556 -0.8479969       1     1`\
-`#> subject        8       15        1 0.5333333 0.5333333 -0.9068906       1     1`
+`#>                term  estimate   p.value  conf.low conf.high n_draws set_size`\
+`#> object       object 1.4767504 0.7014941 0.2348058 10.184954      14       10`\
+`#> predicate predicate 1.1066221 1.0000000 0.1665728  7.759427      14        9`\
+`#> subject     subject 0.9541694 1.0000000 0.1519623  5.860717      14       15`\
+`#>           n_hits    n_exp      fold   log_fold`\
+`#> object         6 5.384615 1.5600000  0.6415460`\
+`#> predicate      5 4.846154 1.6049383  0.6825178`\
+`#> subject        8 8.076923 0.9244444 -0.1133415`\
+`#>                                       method alternative p.adj`\
+`#> object    Fisher's Exact Test for Count Data   two.sided     1`\
+`#> predicate Fisher's Exact Test for Count Data   two.sided     1`\
+`#> subject   Fisher's Exact Test for Count Data   two.sided     1`
 
 Alternatively,
 [`test_enrich()`](https://minotau-r.github.io/multifactor/reference/test_enrich-generic.md)
@@ -258,16 +266,24 @@ call for the same results:
 
 \
 [`test_enrich`](https://minotau-r.github.io/multifactor/reference/test_enrich-generic.md)`(``res``)`\
-`#>           n_hits set_size expected  observed      fold   log_fold p.value p.adj`\
-`#> object         6       10        1 0.6000000 0.6000000 -0.7369656       1     1`\
-`#> predicate      5        9        1 0.5555556 0.5555556 -0.8479969       1     1`\
-`#> subject        8       15        1 0.5333333 0.5333333 -0.9068906       1     1`
+`#>                term  estimate   p.value  conf.low conf.high n_draws set_size`\
+`#> object       object 1.4767504 0.7014941 0.2348058 10.184954      14       10`\
+`#> predicate predicate 1.1066221 1.0000000 0.1665728  7.759427      14        9`\
+`#> subject     subject 0.9541694 1.0000000 0.1519623  5.860717      14       15`\
+`#>           n_hits    n_exp      fold   log_fold`\
+`#> object         6 5.384615 1.5600000  0.6415460`\
+`#> predicate      5 4.846154 1.6049383  0.6825178`\
+`#> subject        8 8.076923 0.9244444 -0.1133415`\
+`#>                                       method alternative p.adj`\
+`#> object    Fisher's Exact Test for Count Data   two.sided     1`\
+`#> predicate Fisher's Exact Test for Count Data   two.sided     1`\
+`#> subject   Fisher's Exact Test for Count Data   two.sided     1`
 
 ## Session Info
 
 \
 [`sessionInfo`](https://rdrr.io/r/utils/sessionInfo.html)`(``)`\
-`#> R Under development (unstable) (2026-12-10 r91052)`\
+`#> R Under development (unstable) (2026-12-15 r91103)`\
 `#> Platform: x86_64-pc-linux-gnu`\
 `#> Running under: Ubuntu 26.04.1 LTS`\
 `#> `\
@@ -292,19 +308,19 @@ call for the same results:
 `#> other attached packages:`\
 `#> [1] ragg_1.6.0        systemfonts_1.3.6 ggforce_0.6.0     patchwork_1.3.2  `\
 `#> [5] ggplot2_4.0.5     stringr_1.6.0     tidyr_1.3.2       dplyr_1.2.1      `\
-`#> [9] multifactor_0.1.3`\
+`#> [9] multifactor_0.1.4`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
 `#>  [1] sass_0.5.0         generics_0.1.4     stringi_1.8.9      lattice_0.23-1    `\
 `#>  [5] digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5     grid_4.7.0        `\
-`#>  [9] RColorBrewer_1.1-3 fastmap_1.2.0      jsonlite_2.0.0     Matrix_1.7-7      `\
-`#> [13] purrr_1.2.2        scales_1.4.0       tweenr_2.0.3       textshaping_1.1.0 `\
-`#> [17] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        polyclip_1.10-7   `\
-`#> [21] withr_3.0.3        cachem_1.1.0       yaml_2.3.12        otel_0.3.0        `\
-`#> [25] tools_4.7.0        forcats_1.0.1      vctrs_0.7.4        R6_2.6.1          `\
-`#> [29] lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4  MASS_7.3-66       `\
-`#> [33] pkgconfig_2.0.3    desc_1.4.3         pkgdown_2.2.1      pillar_1.11.1     `\
-`#> [37] bslib_0.12.0       gtable_0.3.6       glue_1.8.1         xfun_0.63         `\
-`#> [41] tibble_3.3.1       tidyselect_1.2.1   knitr_1.52         farver_2.1.2      `\
-`#> [45] htmltools_0.5.9    igraph_2.3.4       labeling_0.4.3     rmarkdown_2.32    `\
-`#> [49] compiler_4.7.0     S7_1.0.1`
+`#>  [9] RColorBrewer_1.1-3 fastmap_1.2.0      jsonlite_2.0.0     Matrix_1.7-8      `\
+`#> [13] backports_1.5.1    purrr_1.3.0        scales_1.4.0       tweenr_2.0.3      `\
+`#> [17] textshaping_1.1.0  jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0       `\
+`#> [21] polyclip_1.10-7    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       `\
+`#> [25] otel_0.3.0         tools_4.7.0        forcats_1.0.1      broom_1.0.13      `\
+`#> [29] vctrs_0.7.4        R6_2.6.1           lifecycle_1.0.5    fs_2.1.0          `\
+`#> [33] htmlwidgets_1.6.4  MASS_7.3-66        pkgconfig_2.0.3    desc_1.4.3        `\
+`#> [37] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      `\
+`#> [41] glue_1.8.1         xfun_0.64          tibble_3.3.1       tidyselect_1.2.1  `\
+`#> [45] knitr_1.52         farver_2.1.2       htmltools_0.5.9    igraph_2.3.4      `\
+`#> [49] labeling_0.4.3     rmarkdown_2.32     compiler_4.7.0     S7_1.0.1`

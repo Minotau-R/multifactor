@@ -7,7 +7,7 @@ databases. Methods for `linkmap` aim to follow `factor` behaviour.
 ## Usage
 
 ``` r
-linkmap(x, metadata = NULL)
+linkmap(x, metadata = NULL, .data = factor())
 ```
 
 ## Arguments
@@ -21,6 +21,11 @@ linkmap(x, metadata = NULL)
 
   Optional `data.frame` with same number of rows as x. Contains
   information about the feature link in that row.
+
+- .data:
+
+  Optional `named list` of two character vectors; `.data` and
+  `.element_data`. Default: NULL
 
 ## Value
 
@@ -36,6 +41,11 @@ a `linkmap` object.
 
   `data.frame`. Optional. Used to store additional data or
   application-specific tags.
+
+- `.data`:
+
+  Optional `named list` of two character vectors; `.data` and
+  `.element_data`. Default: NULL
 
 ## See also
 
