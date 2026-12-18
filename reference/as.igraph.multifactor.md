@@ -39,8 +39,8 @@ x <- random_multifactor()
 
 # Make igraph object:
 igraph::as.igraph(x)
-#> IGRAPH 5eb7edc UN-- 6 5 -- 
+#> IGRAPH d185a96 UN-- 6 5 -- 
 #> + attr: name (v/c), name (e/c)
-#> + edges from 5eb7edc (vertex names):
+#> + edges from d185a96 (vertex names):
 #> [1] a--b b--c c--d d--e e--f
 ```
