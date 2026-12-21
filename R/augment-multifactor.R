@@ -1,6 +1,7 @@
-#' Tools to modify multifactors
-#' @name augment-subset
-#' @rdname augment-subset
+#' Expand and modify multifactors
+#' @name augment-multifactor
+#' @rdname augment-multifactor
+#' @aliases augment.multifactor::multifactor
 #' @description
 #' Generates a new `multifactor` object by cross-referencing the elements of a
 #'     given `multifactor`.
@@ -27,69 +28,13 @@
 #'
 NULL
 
-
-#' @export
-#' @rdname augment-subset
-#' @name augment.multifactor
-#' @param .path Either a `formula` or a `character vector`.
-#' @param .drop.unmatched `Boolean`. Whether to drop factor levels that do not
-#'     appear in the data (Default: keep all levels).
-#' @aliases subset.multifactor::multifactor
-#'
-`subset.multifactor::multifactor` <- function(x, .path, .drop.unmatched = FALSE, ...) {
-  if (.drop.unmatched) x <- .trim_multifactor(x)
-
-  .valid_path_input(.path)
-  pf <- as_path_frame(.path)
-  .path_check_valid_call(pf, "subset")
-
-  path_list <- terms(pf)
-
-  x <- .subset_by_path(x, path_list)
-  return(x)
-}
-
-#' @export
-#' @rdname augment-subset
-#' @name subset.linkmap
-#' @aliases subset.multifactor::linkmap
-#' @param subset Logical expression indicating elements or rows to keep.
-#'     If `NULL` (Default), subsets based on complete coverage if available.
-#'
-`subset.multifactor::linkmap` <- function(x, subset, ...) {
-  df <- as.data.frame(x)
-  if (missing(subset)) {
-    if ("coverage" %in% colnames(df)) {
-      i <- df[["coverage"]] >= 1L
-    } else {
-      i <- rep_len(TRUE, NROW(df))
-    }
-  } else {
-    e <- substitute(subset)
-    i <- eval(e, df, enclos = parent.frame())
-  }
-  # Indexing a Linkmap takes a single value.
-  res <- x[i]
-  return(res)
-}
-
-
-
-method(subset, multifactor) <- function(
-    x, .path, .drop.unmatched = FALSE, ...
-) `subset.multifactor::multifactor`( x, .path, .drop.unmatched )
-
-method(subset, linkmap) <- function(
-    x, subset = NULL, ...
-) `subset.multifactor::linkmap`( x, subset = NULL, ... )
-
 #' @importFrom generics augment
 #'
 S7::method(augment, multifactor) <-
   function(x, ...) `augment.multifactor::multifactor`(x, ...)
 
 #' @export
-#' @rdname augment-subset
+#' @rdname augment-multifactor
 #' @name augment.multifactor
 #' @importFrom rlang dots_list
 #'
