@@ -18,11 +18,6 @@ given `multifactor`.
 
   `Character scalar`. One of `'linkmap'`, `'matrix'`.
 
-- include, exclude, exact:
-
-  `Character vectors` Should feature types be included or excluded from
-  the available paths? Exact allows for exact path definition.
-
 ## Value
 
 a `linkmap` or `sparse Matrix`.
