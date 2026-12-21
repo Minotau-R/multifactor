@@ -53,11 +53,8 @@ linkmap <- S7::new_class(
       class = S7::class_factor,
       getter = function(self) self@.data,
       setter = function(self, value) {
-        # if(!length(value)) {
-        #   self@.data <- factor()
-        # } else {
-          self@.data <- value
-        #}
+        if(is.null(value)) value <- factor()
+        self@.data <- value
         self
       }
     )

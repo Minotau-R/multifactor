@@ -51,21 +51,21 @@ S7::method(weave_coverage, multifactor) <- function(
 
   pf <- .check_parse_path(x, .path, "weave_coverage")
   pf <- .pf_set_coverage_default_tail(pf)
-
-  .data <- .data_factor(levels(x)[[as.character(pf[1L,1L])]], .data, .data_column)
+  .data <- .check_parse_data_factor(x, .pf_head(pf), .data, .data_column)
+  # .data <- .data_factor(levels(x)[[as.character(pf[1L,1L])]], .data, .data_column)
 
   element_shift <- .need_bw_weave_element(pf)
 
   if(element_shift) {
     res <- .coverage_element_shift(x, pf, .data)
     e_type <- unique(as.character(pf[["cov_element"]]))[2L]
-    .data <- .data_factor(levels(x)[[e_type]], res[[2L]], .data_column)
+    .data <- .check_parse_data_factor(x, e_type, res[[2L]], .data_column)
+    # .data <- .data_factor(levels(x)[[e_type]], res[[2L]], .data_column)
     res <- res[[1L]]
 
   } else {
     res <- .component_apply(
-      pf, .weave_cov_full_path,
-      x = x, .data = .data, .bind = TRUE
+      pf, .weave_cov_full_path, x = x, .data = .data, .bind = TRUE
     )
     e_type <- unique(as.character(pf[["cov_element"]]))
   }
@@ -95,12 +95,36 @@ S7::method(weave_coverage, multifactor) <- function(
   res
 }
 
-.data_factor <- function(levels, .data, .data_column) {
+
+.check_parse_data_factor <- function(x, i, .data, .data_column) {
+  levels <- levels(x)[[i]]
   .data <- .data_coverage_to_vector(.data, .data_column)
   .check_data_in_linkmap(levels, .data)
   .data <- factor(.data, levels)
   .data
 }
+
+
+#' Take the coverage .data arg and return a character vector.
+#' @noRd
+#'
+.data_coverage_to_vector <- function(.data, .i = "row.names") {
+  if (!length(.data)) {
+    res <- factor()
+  } else if (is.factor(.data)) {
+    res <- as.character(.data)
+  } else if (is.character(.data)) {
+    res <- .data
+  } else {
+    if (.i == "row.names") {
+      res <- row.names(.data)
+    } else {
+      res <- as.character(.data[[.i]])
+    }
+  }
+  res
+}
+
 
 .check_data_in_linkmap <- function(levels, .data) if(
   any(i <- !.data %in% levels)

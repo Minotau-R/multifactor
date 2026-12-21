@@ -10,10 +10,6 @@
 names of the desired combination of feature types.}
 
 \item{out.format}{\verb{Character scalar}. One of \code{'linkmap'}, \code{'matrix'}.}
-
-\item{include, exclude, exact}{\verb{Character vectors} Should feature types be
-included or excluded from the available paths? Exact allows for exact
-path definition.}
 }
 \value{
 a \code{linkmap} or \verb{sparse Matrix}.

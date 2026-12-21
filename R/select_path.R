@@ -65,10 +65,10 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
   ),
   stack = {
     if(!.check_pf_is_minimal(pf)) stop(
-      "stack does not support '.path' with multiple tildes."
+      "`stack()` does not support '.path' with multiple tildes."
     )
     if(!.check_pf_uses_stack(pf)) stop(
-      "At least one side of '.path' must include variables combined by '+'."
+      "`stack()` requires at least one instance of '+' in '.path'."
     )
   },
   weave = if (.check_pf_uses_stack(pf)) stop(

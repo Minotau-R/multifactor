@@ -40,6 +40,12 @@ NULL
 
 .pf_from_to <- function(x) as.character(c(x[1L,1L], x[NROW(x), 2L]))
 
+.pf_head <- function(x) as.character(x[1L, 1L])
+
+.pf_tail <- function(x) as.character(x[NROW(x), 2L])
+
+
+
 .valid_path_input <- function(.path) {
   classes <- c("character", "formula", "data.frame", "list")
   # Some grace for select_path output

@@ -138,22 +138,4 @@ S7::method(weave_apply, multifactor) <- function(
   x[[2L]], x[[1L]], drop
 )
 
-#' Take the coverage .data arg and return a character vector.
-#' @noRd
-#'
-.data_coverage_to_vector <- function(.data, .i = "row.names") {
-  if (!length(.data)) {
-    res <- factor()
-  } else if (is.factor(.data)) {
-    res <- as.character(.data)
-  } else if (is.character(.data)) {
-    res <- .data
-  } else {
-    if (.i == "row.names") {
-      res <- row.names(.data)
-    } else {
-      res <- as.character(.data[[.i]])
-    }
-  }
-  res
-}
+
