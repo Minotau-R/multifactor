@@ -268,6 +268,9 @@ path_frame <- S7::new_class(
     if( length(unique(`terms.multifactor::path_frame`(self))) == 1L ) {
       "A path must contain at least two unique variables."
     }
+    if(length(unique(self[["cov_element"]])) > 2L) {
+      "A path_frame can at most have two unique variables in 'cov_element'."
+    }
   }
 )
 

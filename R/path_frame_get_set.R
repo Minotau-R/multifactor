@@ -15,17 +15,17 @@
 }
 
 
-.get_path_links.pf <- function(.pf) {
-    apply(
-        .pf, 1L, FUN = function(x) {
-            formula(
-                paste(
-                    x[["from"]], "~", x[["to"]],
-                    x[["cov_operator"]], x[["cov_value"]]), globalenv()
-            )
-        }, simplify = FALSE
-    )
-}
+.get_path_links.pf <- function(.pf) apply(
+    .pf, 1L, FUN = function(x) {
+        formula(
+            paste(
+                x[["from"]], "~", x[["to"]],
+                x[["cov_operator"]], x[["cov_value"]]
+            ), globalenv()
+        )
+    }, simplify = FALSE
+)
+
 
 #' @importFrom rlang f_lhs f_rhs
 .set_path_links.pf <- function(.pf, value) {

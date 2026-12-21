@@ -35,7 +35,6 @@ weave_join <- function(
 
     pf <- .check_parse_path(x, .path, "weave_join")
 
-
     full_path <- .pf_as_full_path_list(pf)
     res <- lapply(
         full_path, .weave_join_full_path,

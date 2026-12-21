@@ -4,6 +4,7 @@
 \alias{random_multifactor}
 \alias{trade_posts}
 \alias{random_linkmap}
+\alias{sample_linkmap_data}
 \alias{random_path_frame}
 \title{Generate a random multifactor or linkmap}
 \usage{
@@ -12,6 +13,8 @@ random_multifactor(layout = NULL, n_features = 10, sparseness = 0.75)
 trade_posts(raw.data = FALSE)
 
 random_linkmap(x = list(lower = letters, UPPER = LETTERS), sparseness = 0.5)
+
+sample_linkmap_data(x, size, prob = NULL, rhs = FALSE, from_levels = FALSE)
 
 random_path_frame(
   n = 1L,
@@ -34,6 +37,17 @@ than the default \code{multifactor}.}
 
 \item{x}{\code{multifactor} to generate random paths through.
 Default is the result of \code{random_multifactor()}}
+
+\item{size}{a positive number, the number of items to choose from.}
+
+\item{prob}{a vector of probability weights for obtaining the elements of the
+vector being sampled.}
+
+\item{rhs}{\code{Logical}, whether the right hand column should be used instead of
+the (default) left.}
+
+\item{from_levels}{\code{Logical} whether to sample from all levels or
+from the unique subset present in the linkmap column (default).}
 
 \item{n}{\verb{Numeric scalar}, Integer: How many paths should be generated.
 Default is \code{1}.}
@@ -60,6 +74,9 @@ layout. (See examples)
 example from the vignette.
 
 called by \code{random_multifactor}, shouldn't be called by user.
+
+Generate random data compatible with \code{linkmap$.data}. Uses
+\code{base::sample()} under the hood with replace set to \code{FALSE}.
 }
 \examples{
 # Make a random multifactor object
@@ -74,6 +91,9 @@ random_multifactor(igraph::sample_gnp(6, 2 / 3))
 
 # Make a random linkmap object
 random_linkmap()
+
+# Sample random data e.g., for coverage
+sample_linkmap_data(random_linkmap(), size = 10)
 
 # Make a random multifactor with the trading goods from the vignettes
 trade_posts()

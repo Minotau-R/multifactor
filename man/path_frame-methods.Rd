@@ -2,9 +2,19 @@
 % Please edit documentation in R/path_frame-methods.R
 \name{path_frame-methods}
 \alias{path_frame-methods}
+\alias{cov_element}
+\alias{cov_element<-}
 \title{Methods for path_frame S7 container class}
+\usage{
+cov_element(x, value)
+
+cov_element(x) <- value
+}
 \arguments{
-\item{x, object}{\code{path_frame} on which the method should be applied.}
+\item{x}{\code{path_frame} on which the method should be applied.}
+
+\item{value}{\verb{Character scalar} name of the term in the path that should be set as
+the element for enrichment analysis.}
 }
 \value{
 A \code{path_frame} or method-appropriate value.
@@ -16,6 +26,7 @@ Methods for path_frame S7 container class
 # Only necessary in example
 require(generics)
 
+set.seed(2612)
 x <- random_multifactor()
 
 # Generate a path_frame
@@ -26,5 +37,12 @@ formula(p)
 
 # Split path into components
 components(p)
+
+# Adjust the coverage element
+cov_element(p, "b")
+
+# Equivalently, using 'S4-style':
+cov_element(p) <- "b"
+p
 
 }

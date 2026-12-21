@@ -16,8 +16,8 @@ columns.}
 
 \item{...}{Additional arguments passed to lapply call.}
 
-\item{.index}{\verb{Character scalar} Where in \code{.x} can the target feature names be
-found. (Default: "row.names")}
+\item{.index}{\verb{Character scalar} Where in \code{.x} can the target feature names
+be found. (Default: "row.names")}
 }
 \value{
 a \verb{Named list} of desired output.

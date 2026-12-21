@@ -21,6 +21,9 @@
 #' # Make a random linkmap object
 #' random_linkmap()
 #'
+#' # Sample random data e.g., for coverage
+#' sample_linkmap_data(random_linkmap(), size = 10)
+#'
 #' # Make a random multifactor with the trading goods from the vignettes
 #' trade_posts()
 #'
@@ -153,6 +156,38 @@ random_linkmap <- function(x = list(lower = letters, UPPER = LETTERS),
   ))
 }
 
+#' @rdname random_multifactor
+#' @name sample_linkmap_data
+#' @description Generate random data compatible with `linkmap$.data`. Uses
+#'     `base::sample()` under the hood with replace set to `FALSE`.
+#' @param x `linkmap`
+#' @param size a positive number, the number of items to choose from.
+#' @param prob a vector of probability weights for obtaining the elements of the
+#'     vector being sampled.
+#' @param rhs `Logical`, whether the right hand column should be used instead of
+#'     the (default) left.
+#' @param from_levels `Logical` whether to sample from all levels or
+#'     from the unique subset present in the linkmap column (default).
+#' @export
+#'
+sample_linkmap_data <- function(
+    x, size, prob = NULL, rhs = FALSE, from_levels = FALSE
+    ) {
+  stopifnot(
+    "'x' must be a linkmap." = S7::S7_inherits(x, linkmap),
+    "'size' argument is required." = !missing(size),
+    "'rhs' must be `TRUE` or `FALSE`." = is.logical(rhs),
+    "'from_levels' must be `TRUE` or `FALSE`." = is.logical(from_levels)
+    )
+  if(from_levels) {
+    ll <- levels(x[[1L + rhs]])
+    res <- factor(sample(ll, size, replace = FALSE, prob), ll)
+  } else {
+    res <- sample(unique(x[[1L + rhs]]), size, replace = FALSE, prob)
+  }
+  res
+}
+
 #' Make a single df for a random multifactor
 #' @rdname random_multifactor
 #' @description called by `random_multifactor`, shouldn't be called by user.
@@ -187,14 +222,14 @@ random_linkmap <- function(x = list(lower = letters, UPPER = LETTERS),
   if (NCOL(l) > 1L) {
     r_idx <- 1L + NCOL(l)
     if (NCOL(r) == 1L) {
-      col.order <- c(1L, r_idx, seq(from = 2L, to = NCOL(l)))
+      col_order <- c(1L, r_idx, seq(from = 2L, to = NCOL(l)))
     } else {
-      col.order <- c(
+      col_order <- c(
         1L, r_idx, seq(from = 2L, to = NCOL(l)),
         seq(from = r_idx + 1L, to = NCOL(out))
       )
     }
-    out <- out[, col.order]
+    out <- out[, col_order]
   }
   return(out)
 }

@@ -52,7 +52,6 @@ S7::method(weave_coverage, multifactor) <- function(
   pf <- .check_parse_path(x, .path, "weave_coverage")
   pf <- .pf_set_coverage_default_tail(pf)
   .data <- .check_parse_data_factor(x, .pf_head(pf), .data, .data_column)
-  # .data <- .data_factor(levels(x)[[as.character(pf[1L,1L])]], .data, .data_column)
 
   element_shift <- .need_bw_weave_element(pf)
 
@@ -137,8 +136,8 @@ S7::method(weave_coverage, multifactor) <- function(
   pf_tail <- pf[.pf_where_new_element(pf), , drop = FALSE]
   pf_head <- pf[!.pf_where_new_element(pf), , drop = FALSE]
 
-  from    <- .pf_from_to(pf_head)[1L]
-  to      <- .pf_from_to(pf_tail)[2L]
+  from    <- .pf_head(pf_head)
+  to      <- .pf_tail(pf_tail)
   e_type  <- intersect(.pf_from_to(pf_head), .pf_from_to(pf_tail))
 
   res_head <- .component_apply(
@@ -199,34 +198,6 @@ res
 }
 
 
-# .cov_loop_element_shift <- function(x, pf, terms_pf, el_type, .data) {
-#   fr_term <- terms_pf[1L]
-#   to_term <- tail(terms_pf, 1L)
-#
-#   pf_top <- pf[pf[["cov_element"]] == fr_term, ]
-#   pf_bot <- pf[pf[["cov_element"]] == el_type, ]
-#
-#   res_top <- .weave_cov_full_path(x, pf_top, .data, .coverage_metrics)
-#   res_top <- .eval_sub_res(pf, res_top)
-#
-#   cov_expr <- tail(paste(pf_top[["cov_operator"]], pf_top[["cov_value"]]), 1L)
-#   res_top <- .eval_cov_expr(cov_expr, res_top)
-#
-#   .data_bot <- unique(as.character(res_top[[el_type]]))
-#   res_bot <- .weave_cov_full_path(x, pf_bot, .data_bot, .coverage_metrics)
-#
-#   res <- Matrix::`%&%`(
-#     `as.matrix.multifactor::linkmap`(as_linkmap(res_top), c(fr_term, el_type)),
-#     `as.matrix.multifactor::linkmap`(as_linkmap(res_bot), c(el_type, to_term))
-#   )
-#   res <- as_linkmap(res)
-#   levels(res) <- levels(x)[c(fr_term, to_term)]
-#   res <- merge.data.frame(
-#     res, unique(res_bot[c(to_term, .coverage_metrics)]), by = to_term, all.x = TRUE
-#   )
-#
-#   res
-# }
 
 .eval_sub_res <- function(pf, res) {
   cov_expr <- tail(paste(pf[["cov_operator"]], pf[["cov_value"]]), 1L)
@@ -255,31 +226,10 @@ res
   res
 }
 
-
-# .background_weave_old <- function(x, pf, res) {
-#   if(.need_bg_weave(pf)) {
-#     terms_pf <- terms(pf)
-#     if(.need_bw_weave_element(pf)) {
-#       pf <- pf[.pf_where_new_element(pf), , drop = FALSE]
-#       terms_pf <- terms(pf)
-#     }
-#     pf[["cov_operator"]] <- ">="
-#     pf[["cov_value"]] <- 0
-#     x_bw <- .component_apply(
-#       pf, .weave_cov_full_path, x = x, .data = NULL, .bind = TRUE
-#     )[c(.pf_from_to(pf), "set_size")]
-#
-#     res <- .backweave_adjust_res(res, x_bw, terms_pf)
-#   }
-#   res
-# }
-
 .need_bw_weave_element <- function(pf) any(.pf_where_new_element(pf))
 
 .pf_where_new_element <-
   function(pf) pf[["cov_element"]] != pf[["cov_element"]][1L]
-
-# .need_bg_weave <- function(pf) NROW(pf) > 1L
 
 .backweave_adjust_res <- function(res, x_bw, terms_pf, e_type) {
   to_from <- c(tail(terms_pf, 1L), terms_pf[1L])
@@ -353,18 +303,6 @@ res
   }
   res
 }
-
-
-
-.path_check_valid_coverage <- function(x) {
-  if (.check_pf_uses_stack(x)) {
-    stop(
-      "weave_coverage() '.path' cannot contain '+'. ",
-      "Use `stack()` to prepare input."
-    )
-  }
-}
-
 
 
 #' given a linkmap x, calculate enrichment of all_terms positions 1 ~ 2,
