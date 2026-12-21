@@ -31,10 +31,8 @@
   : multifactor S7 container class
 - [`multifactor-methods`](https://minotau-r.github.io/multifactor/reference/multifactor-methods.md)
   : Methods for multifactor S7 container class
-- [`subset(`*`<multifactor::multifactor>`*`)`](https://minotau-r.github.io/multifactor/reference/augment-subset.md)
-  [`subset(`*`<multifactor::linkmap>`*`)`](https://minotau-r.github.io/multifactor/reference/augment-subset.md)
-  [`augment(`*`<multifactor::multifactor>`*`)`](https://minotau-r.github.io/multifactor/reference/augment-subset.md)
-  : Tools to modify multifactors
+- [`augment(`*`<multifactor::multifactor>`*`)`](https://minotau-r.github.io/multifactor/reference/augment-multifactor.md)
+  : Expand and modify multifactors
 - [`linkmap()`](https://minotau-r.github.io/multifactor/reference/linkmap-class.md)
   : linkmap S7 container class
 - [`linkmap-methods`](https://minotau-r.github.io/multifactor/reference/linkmap-methods.md)

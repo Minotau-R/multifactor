@@ -155,22 +155,6 @@ For now, let’s plug in our input letters:
 
 ![](coverage_and_enrichment_files/figure-html/weave-plot-specify1-1.png)
 
-#### Filter using `subset()`
-
-We can use the [`subset()`](https://rdrr.io/r/base/subset.html) method
-for `linkmap` to automatically filter for complete cases, only the word
-‘the’ is complete:
-
-\
-[`subset`](https://rdrr.io/r/base/subset.html)`(``res``)`\
-`#> A multifactor::linkmap data.frame S7_object: 0 rows.`\
-`#> [1] letter      constituent`\
-`#> <0 rows> (or 0-length row.names)`\
-`#> `\
-`#> @ levels:   2 variables: `\
-`#>  $ letter      : 26 Levels: a ... z `\
-`#>  $ constituent :  3 Levels: object predicate subject`
-
 By default, coverage is only calculated between the data types involved
 in the last step of the path. However, we can specify conditional
 filtering steps.

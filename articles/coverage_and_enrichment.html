@@ -229,25 +229,9 @@ that <code>multifactor</code>. It also has an additional argument,
 <span>  x <span class="op">=</span> <span class="va">fox</span>, .path <span class="op">=</span> <span class="va">letter</span> <span class="op">~</span> <span class="va">word</span> <span class="op">~</span> <span class="va">constituent</span>, .data <span class="op">=</span> <span class="va">input</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="coverage_and_enrichment_files/figure-html/weave-plot-specify1-1.png" class="r-plt" alt="" width="500px" height="460px"></p>
-<div class="section level4">
-<h4 id="filter-using-subset">Filter using <code>subset()</code><a class="anchor" aria-label="anchor" href="#filter-using-subset"></a>
-</h4>
-<p>We can use the <code><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset()</a></code> method for <code>linkmap</code>
-to automatically filter for complete cases, only the word ‘the’ is
-complete:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
-<span><span class="co">#&gt; A multifactor::linkmap data.frame S7_object: 0 rows.</span></span>
-<span><span class="co">#&gt; [1] letter      constituent</span></span>
-<span><span class="co">#&gt; &lt;0 rows&gt; (or 0-length row.names)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; @ levels:   2 variables: </span></span>
-<span><span class="co">#&gt;  $ letter      : 26 Levels: a ... z </span></span>
-<span><span class="co">#&gt;  $ constituent :  3 Levels: object predicate subject</span></span></code></pre></div>
 <p>By default, coverage is only calculated between the data types
 involved in the last step of the path. However, we can specify
 conditional filtering steps.</p>
-</div>
 <div class="section level4">
 <h4 id="complete-coverage">Complete coverage<a class="anchor" aria-label="anchor" href="#complete-coverage"></a>
 </h4>
@@ -255,7 +239,7 @@ conditional filtering steps.</p>
 shorthand for complete coverage (<code>&gt;= 1</code>). For example:
 <code>letter ~ word &gt;= 1 ~ constituent</code> is equivalent to
 <code>letter : word ~ constituent</code>.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/weave_coverage-generic.html">weave_coverage</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="va">fox</span>, .path <span class="op">=</span> <span class="va">letter</span> <span class="op">:</span> <span class="va">word</span> <span class="op">~</span> <span class="va">constituent</span>, .data <span class="op">=</span> <span class="va">input</span></span>
 <span><span class="op">)</span></span>
@@ -283,7 +267,7 @@ consider words that are fully accounted for in our data.</p>
 <p>We can similarly define threshold-based filters using relational
 expressions. For example:
 <code>letter ~ word &gt; 0.5 ~ constituent</code>.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/weave_coverage-generic.html">weave_coverage</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="va">fox</span>, .path <span class="op">=</span> <span class="va">letter</span> <span class="op">~</span> <span class="va">word</span> <span class="op">&gt;</span> <span class="fl">0.5</span> <span class="op">~</span> <span class="va">constituent</span>, .data <span class="op">=</span> <span class="va">input</span></span>
 <span><span class="op">)</span></span>
@@ -314,7 +298,7 @@ expressions. For example:
 </h3>
 <p>The <code><a href="../reference/test_enrich-generic.html">test_enrich()</a></code> allows for quick hypothesis testing
 using the same syntax:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/test_enrich-generic.html">test_enrich</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">fox</span>, .path <span class="op">=</span> <span class="va">letter</span> <span class="op">~</span> <span class="va">constituent</span>, .data <span class="op">=</span> <span class="va">input</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                term  estimate   p.value  conf.low conf.high n_draws set_size</span></span>
 <span><span class="co">#&gt; object       object 1.4767504 0.7014941 0.2348058 10.184954      14       10</span></span>
@@ -331,7 +315,7 @@ using the same syntax:</p>
 <p>Alternatively, <code><a href="../reference/test_enrich-generic.html">test_enrich()</a></code> can also be run on the
 result of an earlier <code><a href="../reference/weave_coverage-generic.html">weave_coverage()</a></code> call for the same
 results:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/test_enrich-generic.html">test_enrich</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                term  estimate   p.value  conf.low conf.high n_draws set_size</span></span>
 <span><span class="co">#&gt; object       object 1.4767504 0.7014941 0.2348058 10.184954      14       10</span></span>
@@ -350,7 +334,7 @@ results:</p>
 <div class="section level2">
 <h2 id="session-info">Session Info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R Under development (unstable) (2026-12-17 r91109)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>

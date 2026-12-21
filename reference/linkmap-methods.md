@@ -49,6 +49,19 @@ print(x)
 #>  $ a : 3 Levels: c b a 
 #>  $ b : 3 Levels: C B A 
 
+subset(x, a != "a")
+#> A multifactor::linkmap data.frame S7_object: 5 rows.
+#>   a b
+#> 1 c C
+#> 2 b B
+#> 3 b A
+#> 4 c B
+#> 5 b C
+#> 
+#> @ levels:   2 variables: 
+#>  $ a : 3 Levels: c b a 
+#>  $ b : 3 Levels: C B A 
+
 # Factor-like properties
 levels(x)
 #> $a
