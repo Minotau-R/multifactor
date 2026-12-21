@@ -17,6 +17,8 @@
 #'
 #' print(x)
 #'
+#' subset(x, a != "a")
+#'
 #' # Factor-like properties
 #' levels(x)
 #' nlevels(x)

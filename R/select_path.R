@@ -405,15 +405,6 @@ S7::method(select_path, multifactor) <- function(x, .path, ...) {
   if (names) {
     rowInds <- rownames(d)[rowInds]
   }
-  return(rowInds)
+  rowInds
 }
 
-.subset_by_path <- function(link, all_terms) {
-  term_list <- lapply(
-    seq_len(length(all_terms) - 1L),
-    FUN = function(x) all_terms[c(x, x + 1L)]
-  )
-  steps <- .step_seq(term_list, link@map)
-  link <- link[steps]
-  return(link)
-}

@@ -32,7 +32,7 @@ reference:
 - contents:
   - multifactor
   - multifactor-methods
-  - augment-subset
+  - augment-multifactor
   - linkmap
   - linkmap-methods
   - nlevels

@@ -639,13 +639,6 @@ res <- weave_coverage(
 psimple
 ```
 
-### Filter using `subset()`
-We can use the `subset()` method for `linkmap` to automatically filter for 
-complete cases, only the word 'the' is complete:
-```{r subset}
-subset(res)
-```
-
 By default, coverage is only calculated between the data types involved in the 
 last step of the path. However, we can specify conditional filtering steps. 
 
