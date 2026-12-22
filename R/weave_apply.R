@@ -11,8 +11,8 @@
 #'     columns.
 #' @param .fun A function, passed to lapply.
 #' @param ... Additional arguments passed to lapply call.
-#' @param .index `Character scalar` Where in `.x` can the target feature names be
-#'     found. (Default: "row.names")
+#' @param .index `Character scalar` Where in `.x` can the target feature names
+#'     be found. (Default: "row.names")
 #' @returns a `Named list` of desired output.
 #' @examples
 #'

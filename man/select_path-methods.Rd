@@ -10,7 +10,7 @@
 names of the desired combination of feature types.}
 }
 \value{
-a \code{factor_path} object.
+a \code{path_frame} object.
 }
 \description{
 Define a path through a multifactor object.
@@ -30,6 +30,7 @@ a2c <- data.frame(
 x <- multifactor(list(a2b, a2c))
 
 # Inspect a path between data types
-select_path(x, b ~ c)
+pf <- select_path(x, b ~ c)
+pf
 
 }

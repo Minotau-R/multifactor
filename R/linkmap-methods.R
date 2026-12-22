@@ -90,6 +90,25 @@ S7::method(levels, linkmap) <- function(x) x@levels
 }
 
 #' @export
+#' @importFrom utils .DollarNames findMatches
+#'
+`.DollarNames.multifactor::linkmap` <-
+  function(x, pattern = "") utils::findMatches(pattern, c(names(x), ".data"))
+
+#' @export
+#'
+`$.multifactor::linkmap` <-
+  function(x, name) if(name == ".data") x@.data else `[[`(x, name)
+
+#' @export
+#'
+`$<-.multifactor::linkmap` <- function(x, name, value) {
+  if(name != ".data") stop("Linkmap dollar assignment only allows `$.data <-`.")
+  x@.data <- value
+  x
+}
+
+#' @export
 #'
 `unique.multifactor::linkmap` <- function(x, incomparables = FALSE, ...) {
   if (!isFALSE(incomparables))
@@ -112,6 +131,19 @@ S7::method(levels, linkmap) <- function(x) x@levels
     x <- linkmap(x, metadata)
   }
   return(x)
+}
+
+#' @export
+#'
+`subset.multifactor::linkmap` <- function(x, subset, ...) {
+  chkDots(...)
+  if(missing(subset)) {
+    return(x)
+  }
+  r <- eval(substitute(subset), .linkmap2env_with_data(x), parent.frame())
+  stopifnot("'subset' must be logical" = is.logical(r))
+  r <- r & !is.na(r)
+  x[r]
 }
 
 
@@ -181,3 +213,17 @@ S7::method(levels, linkmap) <- function(x) x@levels
   rev(strsplit(x, "2", fixed = TRUE)[[1L]]), collapse = "2"
   )
 
+
+.linkmap2env_with_data <- function(x) {
+  .data <- x@.data
+  if(!length(.data)) {
+    res <- as.data.frame(x)
+  } else {
+    x <- as.data.frame(x)
+    res <- vector("list", length = NCOL(x) + 1L)
+    res[seq_len(NCOL(x))] <- c(x)
+    res[[NCOL(x) + 1L]] <- .data
+    names(res) <- c(colnames(x), ".data")
+  }
+  res
+}

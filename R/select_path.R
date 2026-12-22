@@ -4,7 +4,7 @@
 #' @param x input object
 #' @param .path either a `formula` or a `character vector` of length 2 with the
 #'     names of the desired combination of feature types.
-#' @returns a `factor_path` object.
+#' @returns a `path_frame` object.
 #' @examples
 #' # Generate pair of random linkage input
 #' a2b <- data.frame(
@@ -20,7 +20,8 @@
 #' x <- multifactor(list(a2b, a2c))
 #'
 #' # Inspect a path between data types
-#' select_path(x, b ~ c)
+#' pf <- select_path(x, b ~ c)
+#' pf
 #'
 NULL
 

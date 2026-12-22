@@ -6,6 +6,7 @@
 #' # Only necessary in example
 #' require(generics)
 #'
+#' set.seed(2612)
 #' x <- random_multifactor()
 #'
 #' # Generate a path_frame
@@ -17,7 +18,14 @@
 #' # Split path into components
 #' components(p)
 #'
-#' @param x,object `path_frame` on which the method should be applied.
+#' # Adjust the coverage element
+#' cov_element(p, "b")
+#'
+#' # Equivalently, using 'S4-style':
+#' cov_element(p) <- "b"
+#' p
+#'
+#' @param x `path_frame` on which the method should be applied.
 #' @returns A `path_frame` or method-appropriate value.
 NULL
 
@@ -32,6 +40,31 @@ S7::method(formula, path_frame) <-
 
   stats::as.formula(res, globalenv())
 }
+
+#' @export
+#' @rdname path_frame-methods
+#' @param value `Character scalar` name of the term in the path that should be set as
+#'     the element for enrichment analysis.
+cov_element <- function(x, value) {
+  stopifnot(
+    "'x' must be a path_frame" = S7::S7_inherits(x, path_frame),
+    "'value' must be part of the terms in 'x'." = value %in% terms(x),
+    "No column named 'cov_element' in 'x'." = "cov_element" %in% colnames(x),
+    "'value' must be character." = is.character((value <- as.character(value)))
+  )
+  e <- match(value, x[["from"]])
+  stopifnot(
+    "`cov_element()` does not support elements that reappear in a path." =
+      length(e) == 1L
+  )
+  x[["cov_element"]] <- .pf_head(x)
+  x[["cov_element"]][seq.int(e, NROW(x))] <- value
+  x
+}
+
+#' @export
+#' @rdname path_frame-methods
+`cov_element<-` <- cov_element
 
 S7::method(components, path_frame) <-
   function(object) `components.multifactor::path_frame`(object)

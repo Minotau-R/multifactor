@@ -109,7 +109,7 @@ NULL
 
   res <- data.frame( from, to, cov_df, stack )
   # fix case of all ':' thus no '~' operators in call:
-  if(res[1L, 1L] == "") {
+  if(.pf_head(res) == "") {
     res <- res[-1L, ]
   }
   res
@@ -136,13 +136,7 @@ NULL
 )
 
 .parse_coverage <- function(raw_content, seps) {
-
-  # raw_steps <- lapply(
-  #   seq_along(seps), function(i) c(raw_content[i], seps[i], raw_content[i + 1L])
-  #   )
   content_list <- .get_path_specials(raw_content, specials = c("element"))
-  # content_list <- .get_path_el_set(raw_content)
-
   content_list <- .parse_cov_exprs(content_list, seps)
   content_list
 }
@@ -166,33 +160,6 @@ NULL
       element = e
     )
   }
-
-# .get_path_el_set <- function(content) {
-#   e <- grepl("^e[lement]*\\(.+\\)$|\\([ ]*e[lement]*\\(.+\\)$", content)
-#   s <- grepl("^s[et]*\\(.+\\)$|\\([ ]*s[et]*\\(.+\\)$", content)
-#
-#   if(sum(e, s) > 0L) {
-#     if(s[1]) stop("The first step in a path cannot be a set.")
-#     if(e[length(e)]) stop("The last step in a path cannot be an element.")
-#     if(sum(e) != sum(s)) stop(
-#       "Number of element variables (", sum(e), ") ",
-#       "does not match number of sets (", sum(s),")."
-#     )
-#     content[e] <- sub(
-#       ")", "", sub("^e[lement]*\\([ ]*", "", content[e]), fixed = TRUE
-#     )
-#     content[s] <- sub(
-#       ")", "", sub("^s[et]*\\([ ]*", "", content[s]), fixed = TRUE
-#     )
-#     content[e] <- sub("^e[lement]*\\([ ]*", "", content[e])
-#   }
-#
-#   list(
-#     content = content,
-#     element = e,
-#     set     = s
-#   )
-# }
 
 
 .parse_cov_exprs <- function(content_list, seps) {
@@ -244,7 +211,6 @@ NULL
 
   cov_element <-.cov_elem(content, element, has_cov)
 
-
   # Return named list of depth 1
   list(
     cov_operator = cov_operator,
@@ -282,15 +248,6 @@ NULL
   cov_element
 }
 
-  # if(sum(content_list[["element"]][-1L]) != 0L) {
-  #   cov_element[has_cov] <- content[element]
-  #   cov_element <- .backfill_cov_element(cov_element, content)
-  # } else {
-  #   cov_element[] <- content[1L]
-  # }
-  #
-
-
 
 .backfill_cov_element <- function(cov_element, content) {
   cov_element[1L] <- content[1L]
@@ -309,8 +266,6 @@ NULL
       cov_element[ind_list[[ii]]] <- content[ii]
     }
   }
-
-
   cov_element
 }
 
