@@ -41,7 +41,8 @@
   : The Number of Levels of an Object
 - [`path_frame()`](https://minotau-r.github.io/multifactor/reference/path_frame-class.md)
   : path_frame S7 class
-- [`path_frame-methods`](https://minotau-r.github.io/multifactor/reference/path_frame-methods.md)
+- [`cov_element()`](https://minotau-r.github.io/multifactor/reference/path_frame-methods.md)
+  [`` `cov_element<-`() ``](https://minotau-r.github.io/multifactor/reference/path_frame-methods.md)
   : Methods for path_frame S7 container class
 - [`select_path()`](https://minotau-r.github.io/multifactor/reference/select_path-generic.md)
   : Weave a path through an object
@@ -86,6 +87,7 @@
 - [`random_multifactor()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
   [`trade_posts()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
   [`random_linkmap()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
+  [`sample_linkmap_data()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
   [`random_path_frame()`](https://minotau-r.github.io/multifactor/reference/random_multifactor.md)
   : Generate a random multifactor or linkmap
 - [`trade_goods`](https://minotau-r.github.io/multifactor/reference/trade_goods.md)

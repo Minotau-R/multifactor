@@ -15,7 +15,7 @@ Define a path through a multifactor object.
 
 ## Value
 
-a `factor_path` object.
+a `path_frame` object.
 
 ## Examples
 
@@ -34,7 +34,8 @@ a2c <- data.frame(
 x <- multifactor(list(a2b, a2c))
 
 # Inspect a path between data types
-select_path(x, b ~ c)
+pf <- select_path(x, b ~ c)
+pf
 #> A multifactor::path_frame S7_object.
 #>   A path from `b` to `c`:
 #> [[1]]

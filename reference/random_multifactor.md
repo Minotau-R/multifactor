@@ -7,6 +7,10 @@ its layout. (See examples) `trade_posts()` generates a random
 
 called by `random_multifactor`, shouldn't be called by user.
 
+Generate random data compatible with `linkmap$.data`. Uses
+[`base::sample()`](https://rdrr.io/r/base/sample.html) under the hood
+with replace set to `FALSE`.
+
 ## Usage
 
 ``` r
@@ -15,6 +19,8 @@ random_multifactor(layout = NULL, n_features = 10, sparseness = 0.75)
 trade_posts(raw.data = FALSE)
 
 random_linkmap(x = list(lower = letters, UPPER = LETTERS), sparseness = 0.5)
+
+sample_linkmap_data(x, size, prob = NULL, rhs = FALSE, from_levels = FALSE)
 
 random_path_frame(
   n = 1L,
@@ -49,6 +55,25 @@ random_path_frame(
 
   `multifactor` to generate random paths through. Default is the result
   of `random_multifactor()`
+
+- size:
+
+  a positive number, the number of items to choose from.
+
+- prob:
+
+  a vector of probability weights for obtaining the elements of the
+  vector being sampled.
+
+- rhs:
+
+  `Logical`, whether the right hand column should be used instead of the
+  (default) left.
+
+- from_levels:
+
+  `Logical` whether to sample from all levels or from the unique subset
+  present in the linkmap column (default).
 
 - n:
 
@@ -90,12 +115,12 @@ x
 #> A multifactor::multifactor list S7_object,
 #>     6 feature types across 5 linkmaps.
 #> 
-#>      a  b  c  d  e  f
-#> a2b 10 10  .  .  .  .
-#> b2c  . 10  9  .  .  .
-#> c2d  .  . 10 10  .  .
-#> d2e  .  .  .  9 10  .
-#> e2f  .  .  .  .  8 10
+#>      a  b  c d e  f
+#> a2b 10 10  . . .  .
+#> b2c  . 10  9 . .  .
+#> c2d  .  . 10 8 .  .
+#> d2e  .  .  . 9 9  .
+#> e2f  .  .  . . 9 10
 #> 
 #> Values represent unique feature names in that linkmap.
 #> 
@@ -120,46 +145,51 @@ random_path_frame(n = 3, x = x)
 #> 
 #> [[2]]
 #> A multifactor::path_frame S7_object.
-#>   A path from `a` to `b`:
+#>   A path from `a` to `d`:
 #> [[1]]
-#> a ~ b
+#> a ~ b ~ c > 0.6:d
 #> 
 #>   from to cov_operator cov_value cov_element stack component
-#> 1    a  b           >=         0           a FALSE         1
+#> 1    a  b           >=       0.0           a FALSE         1
+#> 2    b  c            >       0.6           a FALSE         1
+#> 3    c  d           >=       1.0           a FALSE         1
 #> 
 #> [[3]]
 #> A multifactor::path_frame S7_object.
-#>   A path from `d` to `b`:
+#>   A path from `d` to `c`:
 #> [[1]]
-#> d ~ c ~ b
+#> d ~ c
 #> 
 #>   from to cov_operator cov_value cov_element stack component
 #> 1    d  c           >=         0           d FALSE         1
-#> 2    c  b           >=         0           d FALSE         1
 #> 
 
 # Use a (possibly random) igraph as input:
 random_multifactor(igraph::sample_gnp(6, 2 / 3))
 #> A multifactor::multifactor list S7_object,
-#>     6 feature types across 8 linkmaps.
+#>     6 feature types across 12 linkmaps.
 #> 
-#>       v1 v2 v4 v3 v5 v6
-#> v12v2 10 10  .  .  .  .
-#> v12v4 10  . 10  .  .  .
-#> v22v4  .  9 10  .  .  .
-#> v32v5  .  .  . 10 10  .
+#>       v1 v2 v3 v4 v5 v6
+#> v12v2 10  8  .  .  .  .
+#> v12v3  9  . 10  .  .  .
+#> v22v3  .  9 10  .  .  .
+#> v32v4  .  . 10  9  .  .
+#> v12v5 10  .  .  .  9  .
 #> v22v5  . 10  .  . 10  .
-#> v42v5  .  . 10  . 10  .
-#> v32v6  .  .  .  9  .  9
-#> v52v6  .  .  .  .  9  9
+#> v32v5  .  .  9  .  9  .
+#> v42v5  .  .  . 10 10  .
+#> v12v6  9  .  .  .  . 10
+#> v22v6  . 10  .  .  .  9
+#> v32v6  .  .  9  .  .  9
+#> v52v6  .  .  .  .  9  8
 #> 
 #> Values represent unique feature names in that linkmap.
 #> 
 #> @ levels:
 #>  $ v1 : 10 Levels: v1_001 v1_002 ... v1_010 
 #>  $ v2 : 10 Levels: v2_001 v2_002 ... v2_010 
-#>  $ v4 : 10 Levels: v4_001 v4_002 ... v4_010 
 #>  $ v3 : 10 Levels: v3_001 v3_002 ... v3_010 
+#>  $ v4 : 10 Levels: v4_001 v4_002 ... v4_010 
 #>  $ v5 : 10 Levels: v5_001 v5_002 ... v5_010 
 #>  $ v6 : 10 Levels: v6_001 v6_002 ... v6_010 
 
@@ -167,42 +197,46 @@ random_multifactor(igraph::sample_gnp(6, 2 / 3))
 random_linkmap()
 #> A multifactor::linkmap data.frame S7_object: 338 rows.
 #>    lower UPPER
-#> 1      j     A
-#> 2      k     A
-#> 3      n     A
-#> 4      o     A
-#> 5      p     A
-#> 6      u     A
-#> 7      w     A
-#> 8      c     B
-#> 9      e     B
-#> 10     f     B
+#> 1      a     A
+#> 2      b     A
+#> 3      c     A
+#> 4      f     A
+#> 5      h     A
+#> 6      k     A
+#> 7      l     A
+#> 8      n     A
+#> 9      v     A
+#> 10     x     A
 #>  + 328 more rows. Use `print(n = ...)` to see more rows.
 #> 
 #> @ levels:   2 variables: 
-#>  $ lower : 26 Levels: j ... q 
+#>  $ lower : 26 Levels: a ... w 
 #>  $ UPPER : 26 Levels: A ... Z 
+
+# Sample random data e.g., for coverage
+sample_linkmap_data(random_linkmap(), size = 10)
+#>  [1] g o b d e n f h r k
+#> Levels: c f h j k n p q s t u w y z a d l m o e i x v b g r
 
 # Make a random multifactor with the trading goods from the vignettes
 trade_posts()
 #> A multifactor::multifactor list S7_object,
-#>     6 feature types across 6 linkmaps.
+#>     5 feature types across 6 linkmaps.
 #> 
-#>                      books clothing fruit furniture instruments marbles
-#> books2clothing           6        5     .         .           .       .
-#> books2fruit              5        .     5         .           .       .
-#> fruit2furniture          .        .     5         5           .       .
-#> books2instruments        5        .     .         .           5       .
-#> clothing2instruments     .        5     .         .           6       .
-#> clothing2marbles         .        4     .         .           .       4
+#>                   books fruit furniture clothing marbles
+#> books2fruit           5     5         .        .       .
+#> books2furniture       6     .         6        .       .
+#> fruit2furniture       .     4         6        .       .
+#> clothing2marbles      .     .         .        4       5
+#> fruit2marbles         .     6         .        .       5
+#> furniture2marbles     .     .         5        .       5
 #> 
 #> Values represent unique feature names in that linkmap.
 #> 
 #> @ levels:
-#>  $ books       : 6 Levels: fancy book ... plain book 
-#>  $ clothing    : 6 Levels: t-shirt ... scarf 
-#>  $ fruit       : 6 Levels: apples ... grapes 
-#>  $ furniture   : 6 Levels: couch ... door 
-#>  $ instruments : 6 Levels: trumpet ... saxophone 
-#>  $ marbles     : 6 Levels: red marble ... sparkly marble 
+#>  $ books     : 6 Levels: fancy book ... plain book 
+#>  $ fruit     : 6 Levels: apples ... grapes 
+#>  $ furniture : 6 Levels: couch ... door 
+#>  $ clothing  : 6 Levels: t-shirt ... scarf 
+#>  $ marbles   : 6 Levels: red marble ... sparkly marble 
 ```

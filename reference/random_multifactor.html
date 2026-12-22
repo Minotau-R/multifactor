@@ -10,12 +10,16 @@ random_multifactor can optionally take am igraph object to determine its
 layout. (See examples)
 trade_posts() generates a random multifactor in the style of the trading
 example from the vignette.
-called by random_multifactor, shouldn't be called by user."><meta property="og:description" content="Randomly generate a valid multifactor or linkmap object.
+called by random_multifactor, shouldn't be called by user.
+Generate random data compatible with linkmap$.data. Uses
+base::sample() under the hood with replace set to FALSE."><meta property="og:description" content="Randomly generate a valid multifactor or linkmap object.
 random_multifactor can optionally take am igraph object to determine its
 layout. (See examples)
 trade_posts() generates a random multifactor in the style of the trading
 example from the vignette.
-called by random_multifactor, shouldn't be called by user."></head><body>
+called by random_multifactor, shouldn't be called by user.
+Generate random data compatible with linkmap$.data. Uses
+base::sample() under the hood with replace set to FALSE."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -67,6 +71,8 @@ layout. (See examples)
 <code>trade_posts()</code> generates a random <code>multifactor</code> in the style of the trading
 example from the vignette.</p>
 <p>called by <code>random_multifactor</code>, shouldn't be called by user.</p>
+<p>Generate random data compatible with <code>linkmap$.data</code>. Uses
+<code><a href="https://rdrr.io/r/base/sample.html" class="external-link">base::sample()</a></code> under the hood with replace set to <code>FALSE</code>.</p>
     </div>
 
     <div class="section level2">
@@ -76,6 +82,8 @@ example from the vignette.</p>
 <span><span class="fu">trade_posts</span><span class="op">(</span>raw.data <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">random_linkmap</span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>lower <span class="op">=</span> <span class="va">letters</span>, UPPER <span class="op">=</span> <span class="va">LETTERS</span><span class="op">)</span>, sparseness <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">sample_linkmap_data</span><span class="op">(</span><span class="va">x</span>, <span class="va">size</span>, prob <span class="op">=</span> <span class="cn">NULL</span>, rhs <span class="op">=</span> <span class="cn">FALSE</span>, from_levels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">random_path_frame</span><span class="op">(</span></span>
 <span>  n <span class="op">=</span> <span class="fl">1L</span>,</span>
@@ -111,6 +119,25 @@ than the default <code>multifactor</code>.</p></dd>
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p><code>multifactor</code> to generate random paths through.
 Default is the result of <code>random_multifactor()</code></p></dd>
+
+
+<dt id="arg-size">size<a class="anchor" aria-label="anchor" href="#arg-size"></a></dt>
+<dd><p>a positive number, the number of items to choose from.</p></dd>
+
+
+<dt id="arg-prob">prob<a class="anchor" aria-label="anchor" href="#arg-prob"></a></dt>
+<dd><p>a vector of probability weights for obtaining the elements of the
+vector being sampled.</p></dd>
+
+
+<dt id="arg-rhs">rhs<a class="anchor" aria-label="anchor" href="#arg-rhs"></a></dt>
+<dd><p><code>Logical</code>, whether the right hand column should be used instead of
+the (default) left.</p></dd>
+
+
+<dt id="arg-from-levels">from_levels<a class="anchor" aria-label="anchor" href="#arg-from-levels"></a></dt>
+<dd><p><code>Logical</code> whether to sample from all levels or
+from the unique subset present in the linkmap column (default).</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -153,12 +180,12 @@ use coverage. (Default: 0.5).</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A multifactor::multifactor list S7_object,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     6 feature types across 5 linkmaps.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      a  b  c  d  e  f</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> a2b 10 10  .  .  .  .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> b2c  . 10  9  .  .  .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> c2d  .  . 10 10  .  .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> d2e  .  .  .  9 10  .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> e2f  .  .  .  .  8 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      a  b  c d e  f</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a2b 10 10  . . .  .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> b2c  . 10  9 . .  .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> c2d  .  . 10 8 .  .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> d2e  .  .  . 9 9  .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> e2f  .  .  . . 9 10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Values represent unique feature names in that linkmap.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -183,46 +210,51 @@ use coverage. (Default: 0.5).</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A multifactor::path_frame S7_object.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   A path from `a` to `b`:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   A path from `a` to `d`:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> a ~ b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a ~ b ~ c &gt; 0.6:d</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   from to cov_operator cov_value cov_element stack component</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    a  b           &gt;=         0           a FALSE         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    a  b           &gt;=       0.0           a FALSE         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    b  c            &gt;       0.6           a FALSE         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    c  d           &gt;=       1.0           a FALSE         1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A multifactor::path_frame S7_object.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   A path from `d` to `b`:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   A path from `d` to `c`:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> d ~ c ~ b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> d ~ c</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   from to cov_operator cov_value cov_element stack component</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1    d  c           &gt;=         0           d FALSE         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    c  b           &gt;=         0           d FALSE         1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Use a (possibly random) igraph as input:</span></span></span>
 <span class="r-in"><span><span class="fu">random_multifactor</span><span class="op">(</span><span class="fu">igraph</span><span class="fu">::</span><span class="fu"><a href="https://r.igraph.org/reference/sample_gnp.html" class="external-link">sample_gnp</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">2</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A multifactor::multifactor list S7_object,</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     6 feature types across 8 linkmaps.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     6 feature types across 12 linkmaps.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       v1 v2 v4 v3 v5 v6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> v12v2 10 10  .  .  .  .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> v12v4 10  . 10  .  .  .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> v22v4  .  9 10  .  .  .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> v32v5  .  .  . 10 10  .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       v1 v2 v3 v4 v5 v6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> v12v2 10  8  .  .  .  .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> v12v3  9  . 10  .  .  .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> v22v3  .  9 10  .  .  .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> v32v4  .  . 10  9  .  .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> v12v5 10  .  .  .  9  .</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> v22v5  . 10  .  . 10  .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> v42v5  .  . 10  . 10  .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> v32v6  .  .  .  9  .  9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> v52v6  .  .  .  .  9  9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> v32v5  .  .  9  .  9  .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> v42v5  .  .  . 10 10  .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> v12v6  9  .  .  .  . 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> v22v6  . 10  .  .  .  9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> v32v6  .  .  9  .  .  9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> v52v6  .  .  .  .  9  8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Values represent unique feature names in that linkmap.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> @ levels:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ v1 : 10 Levels: v1_001 v1_002 ... v1_010 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ v2 : 10 Levels: v2_001 v2_002 ... v2_010 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ v4 : 10 Levels: v4_001 v4_002 ... v4_010 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ v3 : 10 Levels: v3_001 v3_002 ... v3_010 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ v4 : 10 Levels: v4_001 v4_002 ... v4_010 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ v5 : 10 Levels: v5_001 v5_002 ... v5_010 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ v6 : 10 Levels: v6_001 v6_002 ... v6_010 </span>
 <span class="r-in"><span></span></span>
@@ -230,44 +262,48 @@ use coverage. (Default: 0.5).</p></dd>
 <span class="r-in"><span><span class="fu">random_linkmap</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A multifactor::linkmap data.frame S7_object: 338 rows.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    lower UPPER</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      j     A</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      k     A</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      n     A</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      o     A</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      p     A</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      u     A</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7      w     A</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8      c     B</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9      e     B</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10     f     B</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      a     A</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      b     A</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      c     A</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      f     A</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      h     A</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      k     A</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7      l     A</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8      n     A</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9      v     A</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10     x     A</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  + 328 more rows. Use `print(n = ...)` to see more rows.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> @ levels:   2 variables: </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ lower : 26 Levels: j ... q </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ lower : 26 Levels: a ... w </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ UPPER : 26 Levels: A ... Z </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Sample random data e.g., for coverage</span></span></span>
+<span class="r-in"><span><span class="fu">sample_linkmap_data</span><span class="op">(</span><span class="fu">random_linkmap</span><span class="op">(</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] g o b d e n f h r k</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Levels: c f h j k n p q s t u w y z a d l m o e i x v b g r</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Make a random multifactor with the trading goods from the vignettes</span></span></span>
 <span class="r-in"><span><span class="fu">trade_posts</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A multifactor::multifactor list S7_object,</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     6 feature types across 6 linkmaps.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     5 feature types across 6 linkmaps.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                      books clothing fruit furniture instruments marbles</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> books2clothing           6        5     .         .           .       .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> books2fruit              5        .     5         .           .       .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> fruit2furniture          .        .     5         5           .       .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> books2instruments        5        .     .         .           5       .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> clothing2instruments     .        5     .         .           6       .</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> clothing2marbles         .        4     .         .           .       4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   books fruit furniture clothing marbles</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> books2fruit           5     5         .        .       .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> books2furniture       6     .         6        .       .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> fruit2furniture       .     4         6        .       .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> clothing2marbles      .     .         .        4       5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> fruit2marbles         .     6         .        .       5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> furniture2marbles     .     .         5        .       5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Values represent unique feature names in that linkmap.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> @ levels:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ books       : 6 Levels: fancy book ... plain book </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ clothing    : 6 Levels: t-shirt ... scarf </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ fruit       : 6 Levels: apples ... grapes </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ furniture   : 6 Levels: couch ... door </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ instruments : 6 Levels: trumpet ... saxophone </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ marbles     : 6 Levels: red marble ... sparkly marble </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ books     : 6 Levels: fancy book ... plain book </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ fruit     : 6 Levels: apples ... grapes </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ furniture : 6 Levels: couch ... door </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ clothing  : 6 Levels: t-shirt ... scarf </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ marbles   : 6 Levels: red marble ... sparkly marble </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
