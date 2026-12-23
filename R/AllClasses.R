@@ -50,16 +50,15 @@ linkmap <- S7::new_class(
       getter = function(self) self@metadata
     ),
     .data = S7::new_property(
-      class = S7::class_factor,
+      class = NULL | S7::class_factor,
       getter = function(self) self@.data,
       setter = function(self, value) {
-        if(is.null(value)) value <- factor()
         self@.data <- value
         self
       }
     )
   ),
-  constructor = function(x, metadata = NULL, .data = factor()) {
+  constructor = function(x, metadata = NULL, .data = NULL) {
     # Check input
     stopifnot(.check_input_df(x))
 
@@ -473,8 +472,7 @@ path_frame <- S7::new_class(
 }
 
 
-# TODO metadata and .data are now separate props. Use lapply for indexing?
-# FIXME
+
 #' @importFrom forcats lvls_expand
 #'
 .unify_levels_linkmap <- function(x, levels) {

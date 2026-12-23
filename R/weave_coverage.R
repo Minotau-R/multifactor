@@ -94,12 +94,13 @@ S7::method(weave_coverage, multifactor) <- function(
   res
 }
 
-
+#' @importFrom forcats fct
+#' @noRd
 .check_parse_data_factor <- function(x, i, .data, .data_column) {
   levels <- levels(x)[[i]]
   .data <- .data_coverage_to_vector(.data, .data_column)
   .check_data_in_linkmap(levels, .data)
-  .data <- factor(.data, levels)
+  .data <- forcats::fct(.data, levels)
   .data
 }
 
@@ -109,7 +110,7 @@ S7::method(weave_coverage, multifactor) <- function(
 #'
 .data_coverage_to_vector <- function(.data, .i = "row.names") {
   if (!length(.data)) {
-    res <- factor()
+    res <- NULL
   } else if (is.factor(.data)) {
     res <- as.character(.data)
   } else if (is.character(.data)) {
@@ -341,4 +342,53 @@ res
 
   row.names(res) <- NULL
   return(res)
+}
+
+
+#' @title Get and set `cov_element` in a `path_frame`.
+#' @name cov_element
+#' @description Helper functions to access and modify the 'element' to be used
+#'     for coverage calculations.
+#' @seealso [weave_coverage-methods()]
+#' @param x `path_frame`
+#' @param value `Character scalar`, must exist in `terms(x)`.
+#' @rdname cov_element
+#' @param value `Character scalar` name of the term in the path that should be
+#'     set as the element for enrichment analysis.
+#' @returns A `character vector` of length 1 or 2, or a `path_frame` when using
+#'     `<-` assignment.
+#' @export
+#' @examples
+#' set.seed(2612)
+#' x <- random_path_frame(n_steps = 4L)
+#' cov_element(x)
+#' cov_element(x) <- "c"
+#' x
+#'
+cov_element <- function(x) {
+  stopifnot(
+    "'x' must be a path_frame" = S7::S7_inherits(x, path_frame),
+    "No column named 'cov_element' in 'x'." = "cov_element" %in% colnames(x)
+  )
+  unique(x[["cov_element"]])
+}
+
+#' @export
+#' @rdname cov_element
+#'
+`cov_element<-` <- function(x, value) {
+  stopifnot(
+    "'x' must be a path_frame" = S7::S7_inherits(x, path_frame),
+    "'value' must be part of the terms in 'x'." = value %in% terms(x),
+    "No column named 'cov_element' in 'x'." = "cov_element" %in% colnames(x),
+    "'value' must be character." = is.character((value <- as.character(value)))
+  )
+  e <- match(value, x[["from"]])
+  stopifnot(
+    "`cov_element()` does not support elements that reappear in a path." =
+      length(e) == 1L
+  )
+  x[["cov_element"]] <- .pf_head(x)
+  x[["cov_element"]][seq.int(e, NROW(x))] <- value
+  x
 }

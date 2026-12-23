@@ -4,7 +4,7 @@
 \alias{linkmap}
 \title{linkmap S7 container class}
 \usage{
-linkmap(x, metadata = NULL, .data = factor())
+linkmap(x, metadata = NULL, .data = NULL)
 }
 \arguments{
 \item{x}{\code{data.frame} with two named columns that can be coerced to factors.

@@ -21,6 +21,7 @@ reference:
   - weave-methods
   - weave_coverage
   - weave_coverage-methods
+  - cov_element
   - stack-methods
   - weave_apply
   - weave_apply-methods
